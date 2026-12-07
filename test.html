@@ -141,7 +141,8 @@ More text here.`;
 
                         if (columns.length >= 2) {
                             const date = columns[0];
-                            const question = columns[1];
+                            // Convert HTML line breaks (<br>, <br/>, <br />) into an empty line
+                            const question = columns[1].replace(/\s*<br\s*\/?>\s*/gi, '\n\n');
 
                             if (date && question) {
                                 questions.push({ date, question });
@@ -252,6 +253,14 @@ More text here.`;
                 'No HTML entity encoding',
                 'Special characters stored as plain text'
             );
+
+            // Test 13: <br /> is converted to an empty line
+            const brQuestions = parseMarkdownTable(`| Datum | Aufwachfrage |
+|---|---|
+| 01.12.2025 | Frage A?<br />(Zusatz) |
+| 02.12.2025 | Frage B?<br>Zusatz<BR/>Ende |`);
+            assertEquals(brQuestions[0].question, 'Frage A?\n\n(Zusatz)', 'Line break tag (br /) becomes empty line');
+            assertEquals(brQuestions[1].question, 'Frage B?\n\nZusatz\n\nEnde', 'Line break tags (br, BR/) become empty lines');
 
             // ===== HISTORY-LANE TESTS =====
 

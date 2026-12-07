@@ -91,6 +91,7 @@
 ### Interfaces
 - GitHub Raw Content API: `https://raw.githubusercontent.com/kosmonautica/Aufwachfrage/main/README.md`
 - Parsing: Split Markdown table line by line, pipe character as column separator
+- HTML line breaks in questions (`<br>`, `<br/>`, `<br />`, case-insensitive) are converted to an empty line and displayed as such (main page and History-Lane), never as literal text
 
 ### Deployment
 - FTP upload to web hosting

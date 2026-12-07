@@ -1,5 +1,5 @@
 // Version
-const VERSION = 'v1.3.0';
+const VERSION = 'v1.3.1';
 
 // GitHub data source
 const GITHUB_URL = 'https://raw.githubusercontent.com/kosmonautica/Aufwachfrage/main/README.md';
@@ -67,7 +67,8 @@ function parseMarkdownTable(markdown) {
                 // We need at least 2 columns: date and question
                 if (columns.length >= 2) {
                     const date = columns[0];
-                    const question = columns[1];
+                    // Convert HTML line breaks (<br>, <br/>, <br />) into an empty line
+                    const question = columns[1].replace(/\s*<br\s*\/?>\s*/gi, '\n\n');
 
                     // Only add if both are not empty
                     if (date && question) {
