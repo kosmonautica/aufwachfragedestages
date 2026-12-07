@@ -44,7 +44,7 @@
   - Page heading: "Aufwachfragen des heutigen Tages aus den letzten Jahren"
   - Date selection controls (date picker + buttons + navigation links)
   - Date picker field automatically updates to show currently displayed date
-  - Table with columns: Date | Wake-Up Question
+  - Questions shown as cards (one rounded box per question: date label + question text)
   - Questions filtered by selected day/month (e.g., all questions from January 7th across all years)
   - Sorted in descending order (newest first)
   - Empty state message when no questions exist for selected date: "Für dieses Datum sind keine Aufwachfragen vorhanden."
@@ -141,8 +141,16 @@
 6. **History-Lane link** (bottom): "Welche Aufwachfragen gab es am heutigen Datum in den letzten Jahren?"
 7. **Version number** (bottom right corner, very small font, e.g., "v1.0.0")
 
+### Color Scheme - History-Lane Page
+The History-Lane page uses a light theme based on www.aufwachfrage.de:
+- Header band: dark gray (#2d2d2d / #262626) with white title "History Lane" and light subtitle
+- Page background: light gray (#f2f2f2)
+- Cards/panels: white (#ffffff), rounded corners (14px), subtle shadow
+- Text: dark gray (#222222 / #333333); secondary text #555555–#666666
+- Primary button: dark (#2d2d2d) with white text
+
 ### Layout - History-Lane Page
-1. **Page heading** (top, centered): "Aufwachfragen des heutigen Tages aus den letzten Jahren"
+1. **Header band** (top, full width, dark): back link, title "History Lane", page heading "Aufwachfragen des heutigen Tages aus den letzten Jahren"
 2. **Date selection controls** (centered, below heading):
    - Label: "Datum auswählen:"
    - Date input row (horizontal layout on desktop, vertical on mobile):
@@ -154,13 +162,14 @@
    - Navigation links: "← Früher" and "Später →" (styled as links, positioned below date input row)
    - Styling: Minimalistic, centered, consistent spacing, compact layout
    - Both dropdowns must be selected to load questions (validation prevents incomplete selections)
-3. **Table** (centered):
-   - Column 1: Date (DD.MM.YYYY format)
-   - Column 2: Wake-Up Question
-   - Rows sorted by date descending (newest first)
-   - Minimalistic table styling (no heavy borders, clean look)
+   - Placed in a white rounded panel
+3. **Question cards** (stacked vertically):
+   - One white box with rounded corners per question
+   - Date (DD.MM.YYYY format) as a small pill-shaped label above the question
+   - Question text below, larger font, line breaks preserved
+   - Cards sorted by date descending (newest first)
    - Empty state: If no questions found, display message "Für dieses Datum sind keine Aufwachfragen vorhanden."
-4. **Back link** (top or bottom): Link to return to index page
+4. **Back link** (in header band): Link to return to www.aufwachfrage.de
 5. **Version number** (bottom right corner, very small font)
 
 ### Links
