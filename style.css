@@ -797,3 +797,23 @@ body.mainpage {
         font-size: 1.2rem;
     }
 }
+
+/* Thread link ("LinkedIn" / "Twitter") below a question, small font */
+.thread-link-row {
+    margin-top: 14px;
+    font-size: 0.8rem;
+}
+
+.thread-link-row:empty {
+    display: none;
+}
+
+.thread-link {
+    color: #666666;
+    text-decoration: underline;
+    transition: color 0.2s ease;
+}
+
+.thread-link:hover {
+    color: #000000;
+}

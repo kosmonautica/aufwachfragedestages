@@ -92,6 +92,7 @@
 - GitHub Raw Content API: `https://raw.githubusercontent.com/kosmonautica/Aufwachfrage/main/README.md`
 - Parsing: Split Markdown table line by line, pipe character as column separator
 - HTML line breaks in questions (`<br>`, `<br/>`, `<br />`, case-insensitive) are converted to an empty line and displayed as such (main page and History-Lane), never as literal text
+- Thread link (third column, Markdown link like `[LinkedIn](url)`, `[Twitter](url)` or `[Twitter URL](url)`): shown on both pages in its own line below the question, small font, link text "LinkedIn" (linkedin.com / lnkd.in) or "Twitter" (all others), opens in a new tab. Only http(s) URLs are accepted; the typo "hhttps://" is repaired. No link shown if the column is empty or invalid
 
 ### Deployment
 - FTP upload to web hosting
@@ -138,7 +139,7 @@ Light theme based on www.aufwachfrage.de:
 
 ### Layout - Main Page
 1. **Header band** (top, full width, dark): back link "← Zurück zur www.aufwachfrage.de" (same as History-Lane), title "Zufällige Aufwachfrage des Tages" (no subtitle)
-2. **Question card** (white rounded box): date label (DD.MM.YYYY) above the wake-up question (large font)
+2. **Question card** (white rounded box): date label (DD.MM.YYYY) above the wake-up question (large font), thread link ("LinkedIn"/"Twitter", small font) in a new line below
 3. **Attribution** (below card): "Autor: Udo Wiegärtner | Quelle: www.aufwachfrage.de"
 4. **Button:** "Nächste Frage aus dem Archiv der Aufwachfrage."
 5. **History-Lane link** (bottom): "Welche Aufwachfragen gab es am heutigen Datum in den letzten Jahren?"
@@ -162,6 +163,7 @@ Light theme based on www.aufwachfrage.de:
    - One white box with rounded corners per question
    - Date (DD.MM.YYYY format) as a small pill-shaped label above the question
    - Question text below, larger font, line breaks preserved
+   - Thread link ("LinkedIn"/"Twitter", small font) in a new line below the question
    - Cards sorted by date descending (newest first)
    - Empty state: If no questions found, display message "Für dieses Datum sind keine Aufwachfragen vorhanden."
 4. **Back link** (in header band): Link to return to www.aufwachfrage.de

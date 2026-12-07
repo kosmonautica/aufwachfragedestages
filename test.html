@@ -117,6 +117,33 @@ Some description text here.
 
 More text here.`;
 
+        // Copy of parseThreadLink function from script.js for testing
+        /**
+         * Parse the thread link column (e.g. "[LinkedIn](https://...)" or "[Twitter URL](https://...)")
+         * Returns { url, label } with label "LinkedIn" or "Twitter", or null if no valid link exists
+         */
+        function parseThreadLink(column) {
+            if (!column) {
+                return null;
+            }
+
+            const match = column.match(/\[([^\]]*)\]\(\s*([^)\s]+)\s*\)/);
+            if (!match) {
+                return null;
+            }
+
+            // Repair a known typo in the source data ("hhttps://")
+            const url = match[2].replace(/^h+ttp/i, 'http');
+
+            // Only allow http(s) links
+            if (!/^https?:\/\//i.test(url)) {
+                return null;
+            }
+
+            const isLinkedIn = /linkedin|lnkd\.in/i.test(url) || /linkedin/i.test(match[1]);
+            return { url, label: isLinkedIn ? 'LinkedIn' : 'Twitter' };
+        }
+
         // Copy of parseMarkdownTable function from script.js for testing
         function parseMarkdownTable(markdown) {
             const questions = [];
@@ -145,7 +172,9 @@ More text here.`;
                             const question = columns[1].replace(/\s*<br\s*\/?>\s*/gi, '\n\n');
 
                             if (date && question) {
-                                questions.push({ date, question });
+                                // Optional third column: link to the discussion thread
+                                const thread = parseThreadLink(columns[2]);
+                                questions.push({ date, question, thread });
                             }
                         }
                     }
@@ -261,6 +290,22 @@ More text here.`;
 | 02.12.2025 | Frage B?<br>Zusatz<BR/>Ende |`);
             assertEquals(brQuestions[0].question, 'Frage A?\n\n(Zusatz)', 'Line break tag (br /) becomes empty line');
             assertEquals(brQuestions[1].question, 'Frage B?\n\nZusatz\n\nEnde', 'Line break tags (br, BR/) become empty lines');
+
+            // Test 14: Thread links (third column)
+            const threadQuestions = parseMarkdownTable(`|Datum|Aufwachfrage|Thread on X/LinkedIn|
+|---|---|---|
+|07.12.2026|Frage A?|[LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:1)|
+|07.12.2019|Frage B?|[Twitter](https://twitter.com/udowiegaertner/status/2)|
+|07.12.2016|Frage C?|[Twitter URL]( https://twitter.com/udowiegaertner/status/3)|
+|07.12.2024|Frage D?|[LinkedIn](hhttps://www.linkedin.com/posts/xyz)|
+|07.12.2015|Frage E?|[Twitter](javascript:alert(1))|
+|07.12.2014|Frage F?|`);
+            assertEquals(JSON.stringify(threadQuestions[0].thread), JSON.stringify({ url: 'https://www.linkedin.com/feed/update/urn:li:activity:1', label: 'LinkedIn' }), 'Thread link: LinkedIn');
+            assertEquals(JSON.stringify(threadQuestions[1].thread), JSON.stringify({ url: 'https://twitter.com/udowiegaertner/status/2', label: 'Twitter' }), 'Thread link: Twitter');
+            assertEquals(threadQuestions[2].thread && threadQuestions[2].thread.url, 'https://twitter.com/udowiegaertner/status/3', 'Thread link: "Twitter URL" text with leading space in URL');
+            assertEquals(threadQuestions[3].thread && threadQuestions[3].thread.url, 'https://www.linkedin.com/posts/xyz', 'Thread link: repairs "hhttps" typo');
+            assertEquals(threadQuestions[4].thread, null, 'Thread link: non-http link is ignored');
+            assertEquals(threadQuestions[5].thread, null, 'Thread link: missing link gives null');
 
             // ===== HISTORY-LANE TESTS =====
 

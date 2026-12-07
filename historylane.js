@@ -1,5 +1,5 @@
 // Version
-const VERSION = 'v1.5.1';
+const VERSION = 'v1.6.0';
 
 // GitHub data source
 const GITHUB_URL = 'https://raw.githubusercontent.com/kosmonautica/Aufwachfrage/main/README.md';
@@ -111,6 +111,32 @@ function updateDatePicker() {
 }
 
 /**
+ * Parse the thread link column (e.g. "[LinkedIn](https://...)" or "[Twitter URL](https://...)")
+ * Returns { url, label } with label "LinkedIn" or "Twitter", or null if no valid link exists
+ */
+function parseThreadLink(column) {
+    if (!column) {
+        return null;
+    }
+
+    const match = column.match(/\[([^\]]*)\]\(\s*([^)\s]+)\s*\)/);
+    if (!match) {
+        return null;
+    }
+
+    // Repair a known typo in the source data ("hhttps://")
+    const url = match[2].replace(/^h+ttp/i, 'http');
+
+    // Only allow http(s) links
+    if (!/^https?:\/\//i.test(url)) {
+        return null;
+    }
+
+    const isLinkedIn = /linkedin|lnkd\.in/i.test(url) || /linkedin/i.test(match[1]);
+    return { url, label: isLinkedIn ? 'LinkedIn' : 'Twitter' };
+}
+
+/**
  * Parse Markdown table from GitHub README
  * Expected format: | Datum | Aufwachfrage | Thread on X/LinkedIn |
  */
@@ -146,7 +172,9 @@ function parseMarkdownTable(markdown) {
 
                     // Only add if both are not empty
                     if (date && question) {
-                        questions.push({ date, question });
+                        // Optional third column: link to the discussion thread
+                        const thread = parseThreadLink(columns[2]);
+                        questions.push({ date, question, thread });
                     }
                 }
             }
@@ -219,6 +247,24 @@ async function fetchQuestions() {
 }
 
 /**
+ * Fill a container with the thread link ("LinkedIn" or "Twitter"), or leave it empty
+ */
+function renderThreadLink(container, thread) {
+    container.textContent = '';
+    if (!thread) {
+        return;
+    }
+
+    const link = document.createElement('a');
+    link.className = 'thread-link';
+    link.href = thread.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = thread.label;
+    container.appendChild(link);
+}
+
+/**
  * Display questions in history table
  * @param {Array} questions - Questions to display
  */
@@ -251,6 +297,14 @@ function displayHistoryTable(questions) {
 
         card.appendChild(dateLabel);
         card.appendChild(questionText);
+
+        // Thread link ("LinkedIn" / "Twitter") in its own line below the question
+        if (q.thread) {
+            const threadRow = document.createElement('p');
+            threadRow.className = 'thread-link-row';
+            renderThreadLink(threadRow, q.thread);
+            card.appendChild(threadRow);
+        }
         tableBody.appendChild(card);
     });
 
