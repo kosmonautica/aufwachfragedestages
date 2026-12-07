@@ -8,13 +8,19 @@
     <title>Aufwachfrage des Tages</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
-    <main class="container">
-        <h2 class="page-heading">Aufwachfrage des Tages aus dem Archiv von <a href="https://www.aufwachfrage.de" target="_blank" rel="noopener noreferrer">www.aufwachfrage.de</a>.</h2>
+<body class="mainpage">
+    <header class="hl-header">
+        <div class="hl-header-inner">
+            <h1 class="hl-title">Aufwachfrage</h1>
+            <h2 class="page-heading">Aufwachfrage des Tages aus dem Archiv von <a href="https://www.aufwachfrage.de" target="_blank" rel="noopener noreferrer">www.aufwachfrage.de</a>.</h2>
+        </div>
+    </header>
 
+    <main class="container">
+        <!-- Question card: date label + question text -->
         <div class="question-container">
-            <h1 id="question" class="question" translate="no">Laden...</h1>
             <p id="date" class="date"></p>
+            <p id="question" class="question" translate="no">Laden...</p>
         </div>
 
         <div class="attribution">
