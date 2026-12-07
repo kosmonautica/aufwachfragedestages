@@ -1,5 +1,5 @@
 // Version
-const VERSION = 'v1.5.1';
+const VERSION = 'v1.6.0';
 
 // GitHub data source
 const GITHUB_URL = 'https://raw.githubusercontent.com/kosmonautica/Aufwachfrage/main/README.md';
@@ -11,6 +11,7 @@ let lastQuestion = null;
 // DOM elements
 const questionElement = document.getElementById('question');
 const dateElement = document.getElementById('date');
+const threadElement = document.getElementById('thread');
 const newQuestionBtn = document.getElementById('newQuestionBtn');
 const versionElement = document.getElementById('version');
 
@@ -31,6 +32,32 @@ async function fetchQuestions() {
         console.error('Fehler beim Laden der Fragen:', error);
         throw error;
     }
+}
+
+/**
+ * Parse the thread link column (e.g. "[LinkedIn](https://...)" or "[Twitter URL](https://...)")
+ * Returns { url, label } with label "LinkedIn" or "Twitter", or null if no valid link exists
+ */
+function parseThreadLink(column) {
+    if (!column) {
+        return null;
+    }
+
+    const match = column.match(/\[([^\]]*)\]\(\s*([^)\s]+)\s*\)/);
+    if (!match) {
+        return null;
+    }
+
+    // Repair a known typo in the source data ("hhttps://")
+    const url = match[2].replace(/^h+ttp/i, 'http');
+
+    // Only allow http(s) links
+    if (!/^https?:\/\//i.test(url)) {
+        return null;
+    }
+
+    const isLinkedIn = /linkedin|lnkd\.in/i.test(url) || /linkedin/i.test(match[1]);
+    return { url, label: isLinkedIn ? 'LinkedIn' : 'Twitter' };
 }
 
 /**
@@ -72,7 +99,9 @@ function parseMarkdownTable(markdown) {
 
                     // Only add if both are not empty
                     if (date && question) {
-                        questions.push({ date, question });
+                        // Optional third column: link to the discussion thread
+                        const thread = parseThreadLink(columns[2]);
+                        questions.push({ date, question, thread });
                     }
                 }
             }
@@ -106,17 +135,37 @@ function getRandomQuestion() {
 }
 
 /**
+ * Fill a container with the thread link ("LinkedIn" or "Twitter"), or leave it empty
+ */
+function renderThreadLink(container, thread) {
+    container.textContent = '';
+    if (!thread) {
+        return;
+    }
+
+    const link = document.createElement('a');
+    link.className = 'thread-link';
+    link.href = thread.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = thread.label;
+    container.appendChild(link);
+}
+
+/**
  * Display a question on the page
  */
 function displayQuestion(questionData) {
     if (!questionData) {
         questionElement.textContent = 'Keine Fragen verfügbar';
         dateElement.textContent = '';
+        threadElement.textContent = '';
         return;
     }
 
     questionElement.textContent = questionData.question;
     dateElement.textContent = questionData.date;
+    renderThreadLink(threadElement, questionData.thread);
     lastQuestion = questionData;
 }
 
@@ -126,6 +175,7 @@ function displayQuestion(questionData) {
 function showError(message) {
     questionElement.textContent = message || 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.';
     dateElement.textContent = '';
+    threadElement.textContent = '';
 }
 
 /**
@@ -136,6 +186,7 @@ async function loadNewQuestion() {
         // Show loading state
         questionElement.textContent = 'Laden...';
         dateElement.textContent = '';
+        threadElement.textContent = '';
 
         // Fetch questions if not already loaded
         if (allQuestions.length === 0) {
