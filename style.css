@@ -480,12 +480,14 @@ body.mainpage {
     margin: 0 auto;
 }
 
-.historylane .back-link {
+.historylane .back-link,
+.mainpage .back-link {
     margin-bottom: 18px;
     color: #cccccc;
 }
 
-.historylane .back-link:hover {
+.historylane .back-link:hover,
+.mainpage .back-link:hover {
     color: #ffffff;
 }
 
@@ -687,8 +689,9 @@ body.mainpage {
    Base colors, header band and version are shared with
    the History-Lane rules above.
    ========================================================== */
-.mainpage .page-heading a {
-    color: #ffffff;
+/* Title is the only heading in the main page header */
+.mainpage .hl-title {
+    margin-bottom: 0;
 }
 
 .mainpage .container {
@@ -777,6 +780,10 @@ body.mainpage {
 }
 
 @media (max-width: 480px) {
+    .mainpage .hl-title {
+        font-size: 1.6rem;
+    }
+
     .mainpage .container {
         padding: 28px 14px 48px;
     }

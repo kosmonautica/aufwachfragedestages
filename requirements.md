@@ -137,7 +137,7 @@ Light theme based on www.aufwachfrage.de:
 - Primary button: dark (#2d2d2d) with white text, rounded corners
 
 ### Layout - Main Page
-1. **Header band** (top, full width, dark): title "Aufwachfrage", page heading "Aufwachfrage des Tages aus dem Archiv von www.aufwachfrage.de."
+1. **Header band** (top, full width, dark): back link "← Zurück zur www.aufwachfrage.de" (same as History-Lane), title "Zufällige Aufwachfrage des Tages" (no subtitle)
 2. **Question card** (white rounded box): date label (DD.MM.YYYY) above the wake-up question (large font)
 3. **Attribution** (below card): "Autor: Udo Wiegärtner | Quelle: www.aufwachfrage.de"
 4. **Button:** "Nächste Frage aus dem Archiv der Aufwachfrage."
