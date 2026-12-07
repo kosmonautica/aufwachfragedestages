@@ -127,27 +127,22 @@
 
 ## 5. Design Specification
 
-### Color Scheme
-- Background: Dark (e.g., #1a1a1a or #121212)
-- Font: White (#ffffff)
-- Date/Attribution: Light gray (#aaaaaa)
-
-### Layout - Main Page (vertically centered)
-1. **Page heading** (top, centered): "Aufwachfrage des Tages aus dem Archiv von www.aufwachfrage.de."
-2. **Wake-up question** (centered, large font)
-3. **Date** (below question, small font, gray)
-4. **Attribution:** "Author: Udo Wiegärtner | Source: www.aufwachfrage.de"
-5. **Button:** "Nächste Frage aus dem Archiv der Aufwachfrage."
-6. **History-Lane link** (bottom): "Welche Aufwachfragen gab es am heutigen Datum in den letzten Jahren?"
-7. **Version number** (bottom right corner, very small font, e.g., "v1.0.0")
-
-### Color Scheme - History-Lane Page
-The History-Lane page uses a light theme based on www.aufwachfrage.de:
-- Header band: dark gray (#2d2d2d / #262626) with white title "History Lane" and light subtitle
+### Color Scheme (both pages)
+Light theme based on www.aufwachfrage.de:
+- Header band: dark gray (#2d2d2d / #262626) with white title and light subtitle
 - Page background: light gray (#f2f2f2)
-- Cards/panels: white (#ffffff), rounded corners (14px), subtle shadow
+- Cards/panels: white (#ffffff), rounded corners, subtle shadow, dark left accent border on question cards
 - Text: dark gray (#222222 / #333333); secondary text #555555–#666666
-- Primary button: dark (#2d2d2d) with white text
+- Date: small pill-shaped label (gray on light gray)
+- Primary button: dark (#2d2d2d) with white text, rounded corners
+
+### Layout - Main Page
+1. **Header band** (top, full width, dark): title "Aufwachfrage", page heading "Aufwachfrage des Tages aus dem Archiv von www.aufwachfrage.de."
+2. **Question card** (white rounded box): date label (DD.MM.YYYY) above the wake-up question (large font)
+3. **Attribution** (below card): "Autor: Udo Wiegärtner | Quelle: www.aufwachfrage.de"
+4. **Button:** "Nächste Frage aus dem Archiv der Aufwachfrage."
+5. **History-Lane link** (bottom): "Welche Aufwachfragen gab es am heutigen Datum in den letzten Jahren?"
+6. **Version number** (bottom right, very small font, e.g., "v1.0.0")
 
 ### Layout - History-Lane Page
 1. **Header band** (top, full width, dark): back link, title "History Lane", page heading "Aufwachfragen des heutigen Tages aus den letzten Jahren"

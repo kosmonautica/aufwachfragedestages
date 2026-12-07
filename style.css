@@ -456,7 +456,8 @@ td:first-child {
    scheme of www.aufwachfrage.de). Scoped to body.historylane
    so the main page keeps its dark design.
    ========================================================== */
-body.historylane {
+body.historylane,
+body.mainpage {
     display: block;
     padding: 0;
     background-color: #f2f2f2;
@@ -465,14 +466,16 @@ body.historylane {
 }
 
 /* Dark header band */
-.historylane .hl-header {
+.historylane .hl-header,
+.mainpage .hl-header {
     background: linear-gradient(180deg, #333333 0%, #262626 100%);
     color: #ffffff;
     padding: 36px 20px 40px;
     border-bottom: 1px solid #111111;
 }
 
-.historylane .hl-header-inner {
+.historylane .hl-header-inner,
+.mainpage .hl-header-inner {
     max-width: 800px;
     margin: 0 auto;
 }
@@ -486,7 +489,8 @@ body.historylane {
     color: #ffffff;
 }
 
-.historylane .hl-title {
+.historylane .hl-title,
+.mainpage .hl-title {
     font-size: 2.6rem;
     font-weight: 700;
     letter-spacing: -0.01em;
@@ -494,7 +498,8 @@ body.historylane {
     margin-bottom: 10px;
 }
 
-.historylane .page-heading {
+.historylane .page-heading,
+.mainpage .page-heading {
     color: #eeeeee;
     font-size: 1.35rem;
     font-weight: 400;
@@ -630,7 +635,8 @@ body.historylane {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
-.historylane .version {
+.historylane .version,
+.mainpage .version {
     position: static;
     text-align: right;
     padding: 0 12px 12px;
@@ -638,10 +644,12 @@ body.historylane {
 }
 
 @media (max-width: 768px) {
+    .mainpage .hl-title,
     .historylane .hl-title {
         font-size: 2rem;
     }
 
+    .mainpage .page-heading,
     .historylane .page-heading {
         font-size: 1.1rem;
     }
@@ -652,6 +660,7 @@ body.historylane {
 }
 
 @media (max-width: 480px) {
+    .mainpage .hl-header,
     .historylane .hl-header {
         padding: 24px 16px 28px;
     }
@@ -670,5 +679,114 @@ body.historylane {
 
     .historylane .question-card-text {
         font-size: 1rem;
+    }
+}
+
+/* ==========================================================
+   Main page (Aufwachfrage des Tages) in the same light theme.
+   Base colors, header band and version are shared with
+   the History-Lane rules above.
+   ========================================================== */
+.mainpage .page-heading a {
+    color: #ffffff;
+}
+
+.mainpage .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 48px 20px 60px;
+    gap: 28px;
+}
+
+/* Question as a large white rounded card */
+.mainpage .question-container {
+    width: 100%;
+    margin: 0;
+    background-color: #ffffff;
+    border-radius: 18px;
+    border-left: 6px solid #2d2d2d;
+    padding: 40px 44px;
+    text-align: left;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 6px 20px rgba(0, 0, 0, 0.06);
+}
+
+.mainpage .date {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #666666;
+    background-color: #f0f0f0;
+    border-radius: 999px;
+    padding: 4px 14px;
+    margin-bottom: 18px;
+}
+
+.mainpage .date:empty {
+    display: none;
+}
+
+.mainpage .question {
+    font-size: 1.9rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #222222;
+    margin: 0;
+}
+
+.mainpage .attribution {
+    margin-top: 0;
+}
+
+.mainpage .attribution p,
+.mainpage .attribution a {
+    color: #666666;
+}
+
+.mainpage .btn {
+    background-color: #2d2d2d;
+    color: #ffffff;
+    border: 1px solid #2d2d2d;
+    border-radius: 10px;
+    padding: 14px 28px;
+}
+
+.mainpage .btn:hover {
+    background-color: #000000;
+    border-color: #000000;
+    color: #ffffff;
+}
+
+.mainpage .history-link {
+    margin-top: 4px;
+    color: #555555;
+}
+
+.mainpage .history-link:hover {
+    color: #000000;
+}
+
+@media (max-width: 768px) {
+    .mainpage .question-container {
+        padding: 28px 26px;
+    }
+
+    .mainpage .question {
+        font-size: 1.45rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .mainpage .container {
+        padding: 28px 14px 48px;
+    }
+
+    .mainpage .question-container {
+        padding: 22px 20px;
+        border-radius: 14px;
+    }
+
+    .mainpage .question {
+        font-size: 1.2rem;
     }
 }
