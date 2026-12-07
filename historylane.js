@@ -1,5 +1,5 @@
 // Version
-const VERSION = 'v1.3.1';
+const VERSION = 'v1.4.0';
 
 // GitHub data source
 const GITHUB_URL = 'https://raw.githubusercontent.com/kosmonautica/Aufwachfrage/main/README.md';
@@ -235,20 +235,23 @@ function displayHistoryTable(questions) {
         return;
     }
 
-    // Populate table
+    // Render each question as a card (date label + question text)
     questions.forEach(q => {
-        const row = document.createElement('tr');
+        const card = document.createElement('article');
+        card.className = 'question-card';
 
-        const dateCell = document.createElement('td');
-        dateCell.textContent = q.date;
+        const dateLabel = document.createElement('div');
+        dateLabel.className = 'question-card-date';
+        dateLabel.textContent = q.date;
 
-        const questionCell = document.createElement('td');
-        questionCell.textContent = q.question;
-        questionCell.setAttribute('translate', 'no');
+        const questionText = document.createElement('p');
+        questionText.className = 'question-card-text';
+        questionText.textContent = q.question;
+        questionText.setAttribute('translate', 'no');
 
-        row.appendChild(dateCell);
-        row.appendChild(questionCell);
-        tableBody.appendChild(row);
+        card.appendChild(dateLabel);
+        card.appendChild(questionText);
+        tableBody.appendChild(card);
     });
 
     // Show table, hide loading

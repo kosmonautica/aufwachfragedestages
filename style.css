@@ -450,3 +450,225 @@ td:first-child {
         font-size: 0.8rem;
     }
 }
+
+/* ==========================================================
+   History-Lane page layout (light theme, based on the color
+   scheme of www.aufwachfrage.de). Scoped to body.historylane
+   so the main page keeps its dark design.
+   ========================================================== */
+body.historylane {
+    display: block;
+    padding: 0;
+    background-color: #f2f2f2;
+    color: #333333;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+/* Dark header band */
+.historylane .hl-header {
+    background: linear-gradient(180deg, #333333 0%, #262626 100%);
+    color: #ffffff;
+    padding: 36px 20px 40px;
+    border-bottom: 1px solid #111111;
+}
+
+.historylane .hl-header-inner {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.historylane .back-link {
+    margin-bottom: 18px;
+    color: #cccccc;
+}
+
+.historylane .back-link:hover {
+    color: #ffffff;
+}
+
+.historylane .hl-title {
+    font-size: 2.6rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    margin-bottom: 10px;
+}
+
+.historylane .page-heading {
+    color: #eeeeee;
+    font-size: 1.35rem;
+    font-weight: 400;
+    line-height: 1.4;
+    margin-bottom: 0;
+}
+
+/* Content area */
+.historylane .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 36px 20px 60px;
+    gap: 28px;
+    align-items: stretch;
+    text-align: left;
+}
+
+/* Date controls as a white rounded panel */
+.historylane .date-controls {
+    margin: 0;
+    padding: 22px 24px;
+    background-color: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.historylane .date-controls label {
+    color: #555555;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.historylane .date-select {
+    background-color: #f7f7f7;
+    color: #222222;
+    border: 1px solid #cccccc;
+    border-radius: 8px;
+}
+
+.historylane .date-select option {
+    background-color: #ffffff;
+    color: #222222;
+}
+
+.historylane .date-select:hover,
+.historylane .date-select:focus {
+    border-color: #2d2d2d;
+}
+
+.historylane .date-controls .button {
+    background-color: #2d2d2d;
+    color: #ffffff;
+    border: 1px solid #2d2d2d;
+    border-radius: 8px;
+}
+
+.historylane .date-controls .button:hover {
+    background-color: #000000;
+    border-color: #000000;
+    color: #ffffff;
+}
+
+.historylane .date-controls .button.secondary {
+    background-color: transparent;
+    color: #2d2d2d;
+    border-color: #999999;
+}
+
+.historylane .date-controls .button.secondary:hover {
+    background-color: #e6e6e6;
+    color: #000000;
+    border-color: #666666;
+}
+
+.historylane .date-navigation .nav-link {
+    color: #555555;
+}
+
+.historylane .date-navigation .nav-link:hover {
+    color: #000000;
+}
+
+/* Question cards */
+.historylane .card-list #tableBody {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.historylane .question-card {
+    background-color: #ffffff;
+    border-radius: 14px;
+    padding: 22px 26px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(0, 0, 0, 0.05);
+    border-left: 5px solid #2d2d2d;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.historylane .question-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 8px 22px rgba(0, 0, 0, 0.08);
+}
+
+.historylane .question-card-date {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #666666;
+    background-color: #f0f0f0;
+    border-radius: 999px;
+    padding: 4px 12px;
+    margin-bottom: 12px;
+}
+
+.historylane .question-card-text {
+    white-space: pre-line;
+    font-size: 1.2rem;
+    line-height: 1.5;
+    color: #222222;
+}
+
+.historylane .loading,
+.historylane .empty-message {
+    color: #666666;
+}
+
+.historylane .empty-message {
+    background-color: #ffffff;
+    border-radius: 14px;
+    padding: 24px;
+    margin: 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.historylane .version {
+    position: static;
+    text-align: right;
+    padding: 0 12px 12px;
+    color: #999999;
+}
+
+@media (max-width: 768px) {
+    .historylane .hl-title {
+        font-size: 2rem;
+    }
+
+    .historylane .page-heading {
+        font-size: 1.1rem;
+    }
+
+    .historylane .question-card-text {
+        font-size: 1.1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .historylane .hl-header {
+        padding: 24px 16px 28px;
+    }
+
+    .historylane .container {
+        padding: 24px 14px 48px;
+    }
+
+    .historylane .date-controls {
+        padding: 18px 16px;
+    }
+
+    .historylane .question-card {
+        padding: 18px 18px;
+    }
+
+    .historylane .question-card-text {
+        font-size: 1rem;
+    }
+}
