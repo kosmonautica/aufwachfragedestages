@@ -27,6 +27,10 @@
     .k3 .vorschau b { color: #ff4d1f; }
     .k4 .vorschau { background: #161618; }
     .k4 svg { width: 100%; height: 100%; }
+    .k5 .vorschau { background: #fbf8f3; flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; padding: 0 24px; border-bottom: 1px solid #e7e1d7; }
+    .k5 .vorschau i { font-style: normal; font-family: Georgia, serif; font-size: 34px; font-weight: 700; background: linear-gradient(100deg, #17141f 30%, #ff4f3d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .k5 .vorschau span { display: flex; gap: 10px; font-size: 12px; border-bottom: 1px solid #e7e1d7; padding-bottom: 5px; border-left: 3px solid var(--k); padding-left: 8px; }
+    .k5 .vorschau span em { font-style: normal; font-family: ui-monospace, monospace; color: #7a7385; }
     .text { padding: 18px 20px 22px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
     .nr { font-size: 12px; font-weight: 700; letter-spacing: .1em; color: #888; text-transform: uppercase; }
     h2 { font-size: 21px; letter-spacing: -.01em; }
@@ -50,7 +54,7 @@
             <div class="text">
                 <span class="nr">Konzept 1</span>
                 <h2>Fragen-Kosmos</h2>
-                <p>Jede Frage ist ein Stern einer Spiralgalaxie, innen die ältesten und außen die neuesten. Zufällige Sterne leuchten auf, ihre Frage schwebt heraus und verblasst wieder. Beim Darüberfahren zeigt jeder Stern seine Frage. Mit dem Mausrad (oder zwei Fingern) zoomt man hinein, und man kann nach Jahren filtern.</p>
+                <p>Jede Frage ist ein Stern einer Spiralgalaxie, innen die ältesten und außen die neuesten. Zufällige Sterne leuchten auf, ihre Frage schwebt heraus und verblasst wieder. Beim Darüberfahren zeigt jeder Stern seine Frage. Mit dem Mausrad (oder zwei Fingern) zoomt man hinein, je näher, desto mehr Fragen blubbern gleichzeitig auf. Links filtern die 20 Kategorien, unten die Jahre.</p>
                 <div class="tags"><span>Canvas</span><span>Zeitachse</span><span>meditativ</span></div>
             </div>
         </a>
@@ -59,7 +63,7 @@
             <div class="text">
                 <span class="nr">Konzept 2</span>
                 <h2>Gedankenblasen</h2>
-                <p>Fragen steigen wie Blasen über einen Morgenhimmel. Themen-Chips filtern live nach Arbeit, Gefühlen, Sinn und mehr; die Zuordnung erfolgt automatisch per Stichwort. Mit einem Tipp hält man eine Frage fest und springt zu verwandten Themen.</p>
+                <p>Fragen steigen wie Blasen über einen Morgenhimmel. Die 20 Kategorien (z. B. „#Agile & Scrum“, „Das große Wofür“) filtern live; die Zuordnung erfolgt automatisch über Stichworte und Hashtags. Mit einem Tipp hält man eine Frage fest und springt zu verwandten Themen.</p>
                 <div class="tags"><span>Themenfilter</span><span>Glassmorphism</span><span>verspielt</span></div>
             </div>
         </a>
@@ -68,7 +72,7 @@
             <div class="text">
                 <span class="nr">Konzept 3</span>
                 <h2>Fragen-Express</h2>
-                <p>Ein Laufband pro Jahr mit Monats-Balkendiagramm. Eine Frage nach der anderen wird im Schreibmaschinen-Stil ins Rampenlicht geholt. Die Volltextsuche lässt die Laufbänder live schrumpfen, zum Beispiel auf alle Fragen mit „Mut“.</p>
+                <p>Laufbänder wahlweise pro Jahr oder pro Kategorie. Die 20 Kategorien stehen als Pillen bereit. Die unscharfe Suche findet auch Verwandtes (zum Beispiel „führen“ → Leader, Chef, Management) und verzeiht Tippfehler.</p>
                 <div class="tags"><span>Suche</span><span>Editorial</span><span>laut & mutig</span></div>
             </div>
         </a>
@@ -89,8 +93,22 @@
             <div class="text">
                 <span class="nr">Konzept 4</span>
                 <h2>Gedanken-Netz</h2>
-                <p>Ein Netzwerk-Graph im Stil von Obsidian. Eine Textanalyse im Browser (ohne KI-Dienst) verbindet ähnliche Fragen und findet rund 40 „Gedankenwelten“. Das Netz schwebt sanft. Ein Klick öffnet eine Fokus-Ansicht mit den verwandten Fragen als Boxen, von dort hangelt man sich Frage für Frage weiter. Die „Echos durch die Zeit“ zeigen verwandte Fragen, die Jahre auseinanderliegen.</p>
+                <p>Ein Netzwerk-Graph im Stil von Obsidian. Eine Begriffs-Datenbank mit rund 120 verwandten Konzepten (ohne KI-Dienst) verbindet Fragen, die inhaltlich zusammengehören, und sagt bei jeder Verbindung, warum und findet rund 40 „Gedankenwelten“. Das Netz schwebt sanft. Ein Klick öffnet eine Fokus-Ansicht mit den verwandten Fragen als Boxen, von dort hangelt man sich Frage für Frage weiter. Die „Echos durch die Zeit“ zeigen verwandte Fragen, die Jahre auseinanderliegen.</p>
                 <div class="tags"><span>Graph</span><span>Textanalyse</span><span>Zoom</span></div>
+            </div>
+        </a>
+        <a class="karte k5" href="chronik.html">
+            <div class="vorschau">
+                <i>2026</i>
+                <span style="--k:#3aa0e0"><em>08.12.</em> In welchen Situationen fühlst du dich am …</span>
+                <span style="--k:#e0306a"><em>07.12.</em> Wie hat sich dein Anspruch an dich …</span>
+                <span style="--k:#9bd12a"><em>04.12.</em> Was siehst du heute, was du am …</span>
+            </div>
+            <div class="text">
+                <span class="nr">Konzept 5</span>
+                <h2>Fragen-Chronik</h2>
+                <p>Die klassische Tabelle, chronologisch, aber aufgepeppt: große Jahres- und Monatstrenner, farbige Hashtags und Kategorie-Tags, „heute vor X Jahren“-Markierungen und eine Kalender-Heatmap zum Springen. Suche und Filter funktionieren wie in allen Konzepten.</p>
+                <div class="tags"><span>Tabelle</span><span>Heatmap</span><span>Suche & Filter</span></div>
             </div>
         </a>
     </main>

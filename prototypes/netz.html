@@ -40,6 +40,10 @@
     .gruppen li span { flex: 1; }
     .gruppen li small { color: #7c7c85; font-variant-numeric: tabular-nums; }
     .gruppen.zu ul { display: none; }
+    .gruppen header .reiter { display: flex; gap: 4px; }
+    .gruppen header .reiter button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: #7c7c85; background: none; border: 0; padding: 2px 6px; border-radius: 6px; cursor: pointer; }
+    .gruppen header .reiter button.an { color: #fff; background: rgba(255,255,255,.1); }
+    .gruppen { max-height: 52vh; }
     body.lokal-an .gruppen { opacity: 0; pointer-events: none; }
 
     .hinweis { position: fixed; right: 16px; bottom: 16px; z-index: 4; font-size: 12px; color: #6f6f78; pointer-events: none; text-align: right; line-height: 1.5; }
@@ -127,7 +131,7 @@
             <h1>Gedanken-Netz der Aufwachfragen</h1>
             <p><b id="nFragen">–</b> Fragen · <b id="nKanten">–</b> Verbindungen · <b id="nGruppen">–</b> Gedankenwelten</p>
         </div>
-        <label class="suche glas"><span>⌕</span><input id="suche" type="search" placeholder="Wort suchen, z. B. Angst" autocomplete="off"></label>
+        <label class="suche glas"><span>⌕</span><input id="suche" type="search" placeholder="Suchen, z. B. Führung, Mut …" autocomplete="off"></label>
         <button class="knopf glas" id="echo" title="Verbindungen zwischen Fragen, die mindestens 3 Jahre auseinanderliegen">✦ <span class="lang">Echos durch die Zeit</span></button>
         <button class="knopf glas" id="zufall" title="Zufällige Frage">🎲 <span class="lang">Zufall</span></button>
         <button class="knopf glas" id="wie" title="Wie entsteht das Netz?">?</button>
@@ -137,18 +141,19 @@
     <div class="erklaerung glas" id="erklaerung">
         <b>Wie entsteht das Netz – ganz ohne KI-Dienst?</b>
         <ol>
-            <li>Jede Frage wird in Wörter zerlegt; Füllwörter fliegen raus, Hashtags wie #HomeOffice werden aufgespalten.</li>
-            <li>Wortstämme werden vereinheitlicht („Ängste“ = „Angst“), englische Begriffe auf deutsche gemappt.</li>
-            <li>Substantive und Hashtags zählen mehr; seltene Wörter mehr als häufige (TF-IDF).</li>
-            <li>Jede Frage wird mit den Fragen verbunden, die ihr am ähnlichsten sind.</li>
-            <li>Der Louvain-Algorithmus findet dichte Gruppen – die „Gedankenwelten“ – und benennt sie nach ihren typischsten Wörtern.</li>
+            <li>Eine Begriffs-Datenbank bündelt rund 120 Konzepte – je Konzept alle Wörter, die dasselbe meinen („Chef“, „Führungskraft“, „Leader“ → Führung; deutsch, englisch, Hashtags).</li>
+            <li>Konzepte sind miteinander verwandt: Angst ↔ Mut ↔ Komfortzone, Fehler ↔ Lernen ↔ Scheitern …</li>
+            <li>Zwei Fragen verbinden sich nur über ein gemeinsames oder verwandtes Konzept; seltene Konzepte wiegen mehr als häufige.</li>
+            <li>Jede Verbindung sagt, warum sie besteht („über Angst ↔ Mut“).</li>
+            <li>Der Louvain-Algorithmus findet dichte Gruppen – die „Gedankenwelten“ – und benennt sie nach ihren prägendsten Konzepten.</li>
         </ol>
         <p style="margin-top:8px">In der Übersicht sind nur Verbindungen innerhalb einer Gedankenwelt zu sehen; alle Verbindungen einer Frage erscheinen beim Darüberfahren und in der Fokus-Ansicht.</p>
     </div>
 
     <aside class="gruppen glas" id="gruppen">
-        <header id="gruppenKopf"><span>Gedankenwelten</span><span id="gruppenPfeil">▾</span></header>
-        <ul id="gruppenListe"></ul>
+        <header id="gruppenKopf"><span class="reiter"><button type="button" class="an" data-liste="kategorienListe">Kategorien</button><button type="button" data-liste="gruppenListe">Gedankenwelten</button></span><span id="gruppenPfeil">▾</span></header>
+        <ul id="kategorienListe"></ul>
+        <ul id="gruppenListe" hidden></ul>
     </aside>
     <div class="hinweis">Scrollen/Ziehen zum Zoomen und Verschieben<br>Punkt anklicken, um hineinzuhangeln</div>
 
@@ -167,6 +172,8 @@
     <div class="tipp glas" id="tipp"></div>
 
 <script src="daten.js"></script>
+<script src="kategorien.js"></script>
+<script src="netz-konzepte.js"></script>
 <script src="netz-analyse.js"></script>
 <script>
 (() => {
@@ -182,7 +189,7 @@
     let B = 0, H = 0, dpr = 1;
     const kamera = { x: 0, y: 0, k: .35 };
     let alpha = 1;                    // "Temperatur" der Simulation
-    let schwebe = null, gruppenFokus = null, suchTreffer = null, echoModus = false;
+    let schwebe = null, gruppenFokus = null, suchTreffer = null, echoModus = false, katFokus = null;
     let kameraFlug = null;
 
     // Fokus-Ansicht
@@ -297,6 +304,7 @@
         if (f) { const s = new Set([f.i]); netz.adj[f.i].forEach(([j]) => s.add(j)); return s; }
         if (suchTreffer) return suchTreffer;
         if (gruppenFokus !== null) return new Set(netz.gruppen[gruppenFokus].mitglieder);
+        if (katFokus) return new Set(knoten.filter(a => katFokus === 'querbeet' ? !a.f.kategorien.length : a.f.kategorien.includes(katFokus)).map(a => a.i));
         return null;
     }
 
@@ -363,7 +371,7 @@
                 let sx = 0, sy = 0;
                 g.mitglieder.forEach(i => { sx += knoten[i].x; sy += knoten[i].y; });
                 const [x, y] = welt2bild(sx / g.groesse, sy / g.groesse);
-                const an = gruppenFokus === null || gruppenFokus === g.id;
+                const an = (gruppenFokus === null && !katFokus) || gruppenFokus === g.id;
                 ctx.font = `700 ${Math.round((11 + Math.sqrt(g.groesse) * .9) * (B < 720 ? .72 : 1))}px -apple-system, Segoe UI, sans-serif`;
                 const text = g.name;
                 const bw = ctx.measureText(text).width / 2 + 6, bh = 12;
@@ -642,8 +650,32 @@
     }
 
     // ---------- Gruppen ----------
+    // Dieselben 20 Kategorien wie in allen Konzepten: hebt die Fragen quer über alle Gedankenwelten hervor
+    function kategorieWaehlen(id) {
+        katFokus = katFokus === id ? null : id;
+        gruppenFokus = null;
+        document.querySelectorAll('#gruppenListe li').forEach(li => li.classList.remove('aktiv'));
+        document.querySelectorAll('#kategorienListe li').forEach(li => li.classList.toggle('aktiv', li.dataset.k === katFokus));
+        lokalSchliessen();
+        const z = alles(); fliegeZu(z.x, z.y, z.k);
+    }
+    function kategorienListeBauen() {
+        const ul = document.getElementById('kategorienListe');
+        KAT.top(20).forEach(k => {
+            const li = document.createElement('li'); li.dataset.k = k.id;
+            const i = document.createElement('i'); i.style.background = k.farbe;
+            const s = document.createElement('span'); s.textContent = k.name;
+            const sm = document.createElement('small'); sm.textContent = k.anzahl;
+            li.append(i, s, sm);
+            li.addEventListener('click', () => kategorieWaehlen(k.id));
+            ul.appendChild(li);
+        });
+    }
+
     function gruppeWaehlen(c) {
         gruppenFokus = gruppenFokus === c ? null : c;
+        katFokus = null;
+        document.querySelectorAll('#kategorienListe li').forEach(li => li.classList.remove('aktiv'));
         document.querySelectorAll('#gruppenListe li').forEach(li => li.classList.toggle('aktiv', +li.dataset.c === gruppenFokus));
         if (gruppenFokus === null) { const z = alles(); fliegeZu(z.x, z.y, z.k); return; }
         const g = netz.gruppen[c];
@@ -761,6 +793,15 @@
     // Klick auf die freie Fläche der Fokus-Ansicht (Desktop) führt zurück zum Netz
     lokalEl.addEventListener('click', e => { if (B >= 720 && (e.target === lokalEl || e.target === flaeche || e.target === linienSvg)) lokalSchliessen(); });
     document.getElementById('lokalZu').addEventListener('click', lokalSchliessen);
+    document.querySelectorAll('#gruppenKopf .reiter button').forEach(b => b.addEventListener('click', e => {
+        e.stopPropagation();
+        document.querySelectorAll('#gruppenKopf .reiter button').forEach(x => {
+            x.classList.toggle('an', x === b);
+            document.getElementById(x.dataset.liste).hidden = x !== b;
+        });
+        const g = document.getElementById('gruppen');
+        if (g.classList.contains('zu')) { g.classList.remove('zu'); document.getElementById('gruppenPfeil').textContent = '▾'; }
+    }));
     document.getElementById('gruppenKopf').addEventListener('click', () => {
         const g = document.getElementById('gruppen'); g.classList.toggle('zu');
         document.getElementById('gruppenPfeil').textContent = g.classList.contains('zu') ? '▸' : '▾';
@@ -777,8 +818,10 @@
     document.getElementById('suche').addEventListener('input', e => {
         clearTimeout(suchTimer);
         suchTimer = setTimeout(() => {
-            const q = e.target.value.trim().toLowerCase();
-            suchTreffer = q.length >= 2 ? new Set(knoten.filter(a => a.f.text.toLowerCase().includes(q)).map(a => a.i)) : null;
+            // Unscharfe Suche mit Synonymen und Tippfehler-Toleranz (wie in allen Konzepten)
+            const q = e.target.value.trim();
+            const such = q.length >= 2 ? KAT.suche(q) : null;
+            suchTreffer = such ? new Set(knoten.filter(a => such.passt(a.f)).map(a => a.i)) : null;
             if (suchTreffer) lokalSchliessen();
         }, 200);
     });
@@ -788,7 +831,7 @@
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
             if (fokus !== null) lokalSchliessen();
-            else { gruppenFokus = null; document.querySelectorAll('#gruppenListe li').forEach(li => li.classList.remove('aktiv')); }
+            else { gruppenFokus = null; katFokus = null; document.querySelectorAll('#gruppenListe li, #kategorienListe li').forEach(li => li.classList.remove('aktiv')); }
         }
         if (e.key === 'Backspace' && fokus !== null && pfad.length > 1 && document.activeElement.tagName !== 'INPUT') {
             pfad.pop(); fokussieren(pfad[pfad.length - 1], false);
@@ -804,7 +847,7 @@
     addEventListener('resize', groesse);
 
     AWF.laden().then(daten => {
-        fragen = daten;
+        fragen = KAT.zuordnen(daten);
         netz = NetzAnalyse.analysieren(fragen);
         groesse();
         startPositionen();
@@ -814,6 +857,7 @@
         document.getElementById('nGruppen').textContent = netz.gruppen.length;
         document.getElementById('echo').title += ` (${kanten.filter(e => e.echo).length} Echos)`;
         gruppenListeBauen();
+        kategorienListeBauen();
         // Layout vorrechnen, dann mit sanftem "Einschwingen" starten
         for (let i = 0; i < 160; i++) simSchritt(0);
         const z = alles(); kamera.x = z.x; kamera.y = z.y; kamera.k = z.k * .7;
