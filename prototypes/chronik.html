@@ -7,7 +7,7 @@
 <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
-        --papier: #fbf8f3; --tinte: #17141f; --grau: #7a7385; --linie: #e7e1d7; --akzent: #ff4f3d; --violett: #6d4aff;
+        --papier: #f1ece3; --karte: #fffdf9; --rand: #e2d9ca; --tinte: #17141f; --grau: #7a7385; --linie: #e7e1d7; --akzent: #ff4f3d; --violett: #6d4aff;
         --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
         --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
         --kopf-h: 160px;
@@ -16,7 +16,7 @@
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--papier); color: var(--tinte); -webkit-font-smoothing: antialiased; }
 
     /* Kopf: bleibt beim Scrollen stehen */
-    .kopf { position: sticky; top: 0; z-index: 20; background: rgba(251,248,243,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--linie); padding: 12px clamp(14px, 3vw, 40px) 8px; }
+    .kopf { position: sticky; top: 0; z-index: 20; background: rgba(241,236,227,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--linie); padding: 12px clamp(14px, 3vw, 40px) 8px; }
     .zeile { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
     .titel { display: flex; align-items: baseline; gap: 12px; margin-right: auto; }
     .titel h1 { font-family: var(--serif); font-size: clamp(24px, 3vw, 34px); font-weight: 700; letter-spacing: -.02em; line-height: 1; }
@@ -28,8 +28,7 @@
     .suche input { flex: 1; min-width: 0; font: inherit; font-size: 15px; border: 0; outline: 0; padding: 9px 6px; background: transparent; }
     .knopf { font: inherit; font-size: 13px; font-weight: 650; border: 1.5px solid var(--tinte); background: #fff; color: var(--tinte); border-radius: 10px; padding: 8px 12px; cursor: pointer; white-space: nowrap; }
     .knopf:hover { background: var(--tinte); color: #fff; }
-    .kats { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px;
-        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 50px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 50px), transparent); }
+    .kats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-bottom: 4px; }
     .kats button { flex: 0 0 auto; font: inherit; font-size: 12px; font-weight: 650; border: 1.5px solid var(--linie); background: #fff; border-radius: 999px; padding: 4px 10px 4px 8px; cursor: pointer; display: flex; align-items: center; gap: 6px; color: var(--tinte); }
     .kats button i { width: 8px; height: 8px; border-radius: 50%; background: var(--k); }
     .kats button small { color: var(--grau); font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -41,25 +40,24 @@
     /* Layout: Tabelle + Kalender-Heatmap */
     .rahmen { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: clamp(16px, 3vw, 40px); padding: 0 clamp(14px, 3vw, 40px) 60px; max-width: 1500px; margin: 0 auto; }
 
-    table { width: 100%; border-collapse: collapse; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0 7px; }
     thead th { position: sticky; top: var(--kopf-h); z-index: 5; background: var(--papier); text-align: left; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--grau); padding: 14px 10px 8px; border-bottom: 2px solid var(--tinte); }
     td { padding: 12px 10px; vertical-align: top; border-bottom: 1px solid var(--linie); }
 
     /* Jahres- und Monatstrenner */
     tr.jahr td { padding: 38px 10px 6px; border-bottom: 0; }
-    tr.jahr .gross { font-family: var(--serif); font-size: clamp(56px, 8vw, 96px); font-weight: 700; line-height: .85; letter-spacing: -.04em;
-        background: linear-gradient(100deg, var(--tinte) 30%, var(--akzent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    tr.jahr .gross { font-family: var(--serif); font-size: clamp(56px, 8vw, 96px); font-weight: 700; line-height: .85; letter-spacing: -.04em; color: var(--tinte); }
     tr.jahr .info { display: inline-block; margin-left: 14px; font-size: 13px; color: var(--grau); vertical-align: 12px; }
     tr.jahr .info b { color: var(--tinte); }
     tr.monat td { padding: 16px 10px 6px; border-bottom: 1px solid var(--tinte); font-size: 12px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
     tr.monat td span { color: var(--grau); font-weight: 500; letter-spacing: .02em; text-transform: none; margin-left: 8px; }
 
     /* Fragezeilen */
-    tr.f { transition: background .15s; }
-    tr.f:nth-child(even of .f) { background: rgba(23,20,31,.022); }
-    tr.f:hover { background: #fff; }
-    tr.f td:first-child { position: relative; }
-    tr.f td:first-child::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--k, transparent); opacity: .85; }
+    /* Jede Frage als helle Karte auf dem sandfarbenen Grund */
+    tr.f td { background: var(--karte); border-top: 1px solid var(--rand); border-bottom: 1px solid var(--rand); box-shadow: 0 1px 2px rgba(60,45,20,.05); transition: background .15s, border-color .15s; }
+    tr.f td:first-child { border-left: 1px solid var(--rand); border-radius: 12px 0 0 12px; }
+    tr.f td:last-child { border-right: 1px solid var(--rand); border-radius: 0 12px 12px 0; }
+    tr.f:hover td { background: #fff; border-color: #cfc3ae; }
     .nr { font-family: var(--mono); font-size: 12px; color: #b3abbd; white-space: nowrap; padding-left: 14px !important; width: 74px; font-variant-numeric: tabular-nums; }
     .datum { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; width: 128px; color: var(--grau); }
     .datum b { color: var(--tinte); font-weight: 600; }
@@ -72,12 +70,10 @@
     .tags { display: flex; flex-wrap: wrap; gap: 5px; width: 210px; }
     .tags button { font: inherit; font-size: 11px; font-weight: 650; color: color-mix(in srgb, var(--k) 72%, black); background: color-mix(in srgb, var(--k) 10%, white); border: 0; border-radius: 6px; padding: 3px 7px; cursor: pointer; text-align: left; }
     .tags button:hover { background: var(--k); color: #fff; }
-    .disk { width: 92px; white-space: nowrap; }
+    .disk { width: 140px; white-space: nowrap; }
     .disk a { font-size: 12px; font-weight: 700; text-decoration: none; color: var(--tinte); border: 1.5px solid var(--linie); border-radius: 8px; padding: 4px 8px; display: inline-flex; gap: 5px; align-items: center; }
     .disk a:hover { border-color: var(--tinte); }
-    .disk a.li::before { content: 'in'; font-size: 10px; background: #0a66c2; color: #fff; border-radius: 3px; padding: 0 3px; }
-    .disk a.tw::before { content: '𝕏'; font-size: 11px; }
-    tr.blitz { animation: blitz 2s ease-out; }
+    tr.blitz td { animation: blitz 2s ease-out; }
     @keyframes blitz { 0%, 35% { background: #fff35c; } }
     .leer { padding: 60px 10px; text-align: center; color: var(--grau); }
 
@@ -109,10 +105,10 @@
         .titel .stand { display: none; }
         .suche { max-width: none; }
         thead { display: none; }
-        tr.f { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; padding: 12px 2px 12px 12px; border-bottom: 1px solid var(--linie); position: relative; }
-        tr.f td { border: 0; padding: 0; }
-        tr.f td:first-child::before { display: none; }
-        tr.f::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: var(--k, transparent); }
+        table, tbody { display: block; }
+        tr.f { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; padding: 12px; margin-bottom: 8px; background: var(--karte); border: 1px solid var(--rand); border-radius: 12px; box-shadow: 0 1px 2px rgba(60,45,20,.05); }
+        tr.f td, tr.f td:first-child, tr.f td:last-child { border: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; }
+        tr.blitz { animation: blitz 2s ease-out; }
         .datum { order: 1; width: auto; }
         .tagzelle { order: 5; grid-column: 1 / -1; }
         .nr { order: 2; width: auto; padding-left: 0 !important; }
@@ -245,7 +241,7 @@
         const disk = document.createElement('td'); disk.className = 'disk';
         if (f.thread) {
             const a = document.createElement('a'); a.href = f.thread.url; a.target = '_blank'; a.rel = 'noopener';
-            a.className = f.thread.label === 'LinkedIn' ? 'li' : 'tw'; a.textContent = 'Antworten';
+            a.className = f.thread.label === 'LinkedIn' ? 'li' : 'tw'; a.textContent = `${f.thread.label}-Thread ↗`;
             disk.appendChild(a);
         }
         tr.append(nr, d, textZelle(f), tags, disk);
@@ -390,7 +386,6 @@
         e.target.value = '';
     });
     const kats = document.getElementById('kats');
-    kats.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { kats.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 
     AWF.laden().then(daten => {
         fragen = KAT.zuordnen(daten);
@@ -408,6 +403,7 @@
             b.addEventListener('click', () => kategorieWaehlen(k.id));
             kats.appendChild(b);
         });
+        KAT.einklappen(kats, 5); // Handy: erst die größten Rubriken, Rest per Knopf
         bauen();
     }).catch(err => {
         console.error(err);

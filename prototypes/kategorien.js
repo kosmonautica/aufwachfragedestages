@@ -160,6 +160,30 @@ const KAT = (() => {
     const QUERBEET = { id: 'querbeet', name: 'Querbeet', farbe: 'hsl(220, 9%, 46%)' };
     const kategorie = id => KATEGORIEN.find(k => k.id === id) || QUERBEET;
 
-    return { KATEGORIEN, QUERBEET, kategorie, zuordnen, suche, kategorieFilter, top, falten };
+    /* Rubriken-Leiste auf schmalen Bildschirmen einklappen: Die Leiste bricht um, aber nur die
+     * ersten `sichtbar` Knöpfe sind zu sehen; der Rest erscheint per "+N weitere". Der aktive
+     * Knopf bleibt immer sichtbar. Auf breiten Bildschirmen ist alles offen. */
+    function einklappen(nav, sichtbar, breite = 700) {
+        if (!document.getElementById('einklappen-stil')) {
+            const st = document.createElement('style'); st.id = 'einklappen-stil';
+            st.textContent = `.rubrik-mehr { display: none !important; }
+                @media (max-width: ${breite}px) {
+                    .rubriken-zu .rubrik-weg:not(.aktiv) { display: none !important; }
+                    .rubrik-mehr { display: inline-flex !important; align-items: center; border-style: dashed !important; }
+                }`;
+            document.head.appendChild(st);
+        }
+        const knoepfe = [...nav.querySelectorAll('button')];
+        knoepfe.slice(sichtbar).forEach(b => b.classList.add('rubrik-weg'));
+        const mehr = document.createElement('button');
+        mehr.type = 'button'; mehr.className = 'rubrik-mehr';
+        const weitere = knoepfe.length - sichtbar;
+        const beschriften = () => { mehr.textContent = nav.classList.contains('rubriken-zu') ? `+${weitere} weitere ▾` : 'weniger ▴'; };
+        mehr.addEventListener('click', e => { e.stopPropagation(); nav.classList.toggle('rubriken-zu'); beschriften(); });
+        nav.classList.add('rubriken-zu'); beschriften();
+        nav.appendChild(mehr);
+    }
+
+    return { KATEGORIEN, QUERBEET, kategorie, zuordnen, suche, kategorieFilter, top, falten, einklappen };
 })();
 if (typeof module !== 'undefined') module.exports = KAT;

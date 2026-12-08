@@ -104,8 +104,6 @@
         .umschalter .ico { display: none; }
         .kopf .treffer { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .jahr strong.thema { font-size: 17px; }
-        .vorschlaege { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -14px; padding-right: 14px; }
-        .vorschlaege::-webkit-scrollbar { display: none; }
         .bahn { grid-template-columns: 1fr; min-height: 0; }
         .jahr { flex-direction: row; align-items: center; border-right: 0; border-bottom: 1px solid #d6d0c4; padding: 10px 16px; }
         .jahr strong { font-size: 30px; }
@@ -436,6 +434,7 @@
             b.addEventListener('click', () => kategorieWaehlen(k.id));
             vs.appendChild(b);
         });
+        KAT.einklappen(vs, 6); // Handy: erst die größten Rubriken, Rest per Knopf
         bahnenBauen();
     }).catch(err => {
         console.error(err);
