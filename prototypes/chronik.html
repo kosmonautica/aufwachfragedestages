@@ -74,6 +74,8 @@
     .disk a { font-size: 12px; font-weight: 700; text-decoration: none; color: var(--tinte); border: 1.5px solid var(--linie); border-radius: 8px; padding: 4px 8px; display: inline-flex; gap: 5px; align-items: center; }
     .disk a:hover { border-color: var(--tinte); }
     tr.blitz td { animation: blitz 2s ease-out; }
+    tr.monat.blitz td, tr.jahr.blitz td { animation: blitzMonat 1.6s ease-out; }
+    @keyframes blitzMonat { 0%, 30% { color: var(--akzent); } }
     @keyframes blitz { 0%, 35% { background: #fff35c; } }
     .leer { padding: 60px 10px; text-align: center; color: var(--grau); }
 
@@ -108,7 +110,7 @@
         table, tbody { display: block; }
         tr.f { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; padding: 12px; margin-bottom: 8px; background: var(--karte); border: 1px solid var(--rand); border-radius: 12px; box-shadow: 0 1px 2px rgba(60,45,20,.05); }
         tr.f td, tr.f td:first-child, tr.f td:last-child { border: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; }
-        tr.blitz { animation: blitz 2s ease-out; }
+        tr.f.blitz { animation: blitz 2s ease-out; }
         .datum { order: 1; width: auto; }
         .tagzelle { order: 5; grid-column: 1 / -1; }
         .nr { order: 2; width: auto; padding-left: 0 !important; }
@@ -220,6 +222,18 @@
         return td;
     }
 
+    // Zu einer Jahres-/Monatszeile scrollen, sodass sie unter dem festen Seitenkopf und dem
+    // Tabellenkopf sichtbar ist (scrollIntoView würde sie darunter verstecken)
+    function hinscrollen(el) {
+        if (!el) return;
+        const kopf = document.getElementById('kopf').getBoundingClientRect().height;
+        const thead = document.querySelector('thead');
+        const th = thead && getComputedStyle(thead).display !== 'none' ? thead.getBoundingClientRect().height : 0;
+        const ziel = el.getBoundingClientRect().top + scrollY - kopf - th - 8;
+        window.scrollTo({ top: Math.max(0, ziel), behavior: AWF.wenigBewegung ? 'auto' : 'smooth' });
+        el.classList.remove('blitz'); void el.offsetWidth; el.classList.add('blitz');
+    }
+
     function zeile(f) {
         const tr = document.createElement('tr'); tr.className = 'f'; tr.id = 'f' + f.nr;
         const haupt = f.kategorien[0];
@@ -320,7 +334,7 @@
                 z.style.background = farbe(n); z.dataset.ziel = `m${j}-${m}`;
                 z.title = `${MONATE[m - 1]} ${j}: ${n} ${n === 1 ? 'Frage' : 'Fragen'}`;
                 z.disabled = !n;
-                z.addEventListener('click', () => document.getElementById(z.dataset.ziel)?.scrollIntoView({ block: 'start' }));
+                z.addEventListener('click', () => hinscrollen(document.getElementById(z.dataset.ziel)));
                 r.appendChild(z);
             }
             const sm = document.createElement('small'); sm.textContent = summe || '–'; r.appendChild(sm);
@@ -382,7 +396,7 @@
         tr.classList.remove('blitz'); void tr.offsetWidth; tr.classList.add('blitz');
     });
     document.getElementById('springen').addEventListener('change', e => {
-        if (e.target.value) document.getElementById('j' + e.target.value)?.scrollIntoView({ block: 'start' });
+        if (e.target.value) hinscrollen(document.getElementById('j' + e.target.value));
         e.target.value = '';
     });
     const kats = document.getElementById('kats');
