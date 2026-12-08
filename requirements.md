@@ -82,7 +82,7 @@
   - `historylane.html` – History Lane: all questions published on one day (day + month) across all years, newest first, styled like the archive; day/month selection, "Heute", day-by-day browsing (buttons and arrow keys), date kept in the address (`#TT-MM`); no search and no categories. The original History-Lane page in the root folder stays unchanged for the main page
 - **Common elements (all views):**
   - Page headings and page titles write the name literally as "#Aufwachfrage" / "#Aufwachfragen" (proper name with hashtag)
-  - Navigation bar at the top: "← Alle Ansichten" (to the overview page) and "Zur aufwachfrage.de" (to https://www.aufwachfrage.de), identical on all views
+  - Navigation bar at the top: "← Alle Ansichten" (to the overview page) and "Zur aufwachfrage.de" (to https://www.aufwachfrage.de), identical on all views; it stays visible while scrolling
   - The same 20 categories (plus "Querbeet" for uncategorised questions), assigned automatically via a concept database (`konzepte.js`, `kategorien.js`) without any AI service
   - Fuzzy search with synonyms and typo tolerance; all additionally searched terms are listed ("auch gesucht: …"), collapsed behind "+N" on small screens
   - Whenever a search or filter is active (all views except History Lane), a clearly visible button resets it ("Suche löschen" / "Kategorie-Filter aufheben" / "Filter aufheben")
