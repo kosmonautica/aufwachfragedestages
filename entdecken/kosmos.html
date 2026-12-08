@@ -5,7 +5,7 @@
 <meta name="description" content="Alle Aufwachfragen als Sternenhimmel: zoomen, suchen und nach Kategorie oder Jahr filtern.">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fragen-Kosmos · Aufwachfrage</title>
+<title>Fragen-Kosmos · #Aufwachfrage</title>
 <link rel="stylesheet" href="gemeinsam.css">
 <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -194,7 +194,7 @@
 
     <div class="kopf">
         <div class="zaehler" id="zaehler">0</div>
-        <p class="unterzeile">Aufwachfragen seit <b id="seit">Dezember 2015</b>. Jeder Stern ist eine Frage – innen die ältesten, außen die neuesten.</p>
+        <p class="unterzeile" id="unterzeile" aria-live="polite"><span id="grundtext">#Aufwachfragen seit <b id="seit">Dezember 2015</b>. Jeder Stern ist eine Frage – innen die ältesten, außen die neuesten.</span><span id="filtertext" hidden></span></p>
         <form class="suche" id="suche" role="search">
             <span aria-hidden="true">⌕</span>
             <input id="q" type="search" placeholder="Suchen – z. B. Führung, Mut …" autocomplete="off" aria-label="Fragen durchsuchen">
@@ -511,6 +511,7 @@
         blitze.forEach(x => x.el.remove()); blitze.length = 0;
         const anzahl = sterne.filter(aktivStern).length;
         AWF.hochzaehlen(document.getElementById('zaehler'), anzahl, 600);
+        unterzeileAnpassen(anzahl);
         blitzStarten();
         // Aktive Filter benennen und einen deutlichen Knopf zum Zurücksetzen anbieten
         const ort = document.getElementById('filterZeile');
@@ -530,6 +531,23 @@
             ort.appendChild(auch);
         }
         katOben();
+    }
+    // Beschreibungstext unter der großen Zahl: beschreibt bei aktiven Filtern, was gezählt wird
+    function unterzeileAnpassen(anzahl) {
+        const grund = document.getElementById('grundtext');
+        const text = document.getElementById('filtertext');
+        const gefiltert = filterJahr || filterKat || filterSuche;
+        grund.hidden = !!gefiltert; text.hidden = !gefiltert;
+        if (!gefiltert) return;
+        text.textContent = '';
+        const fett = t => { const b = document.createElement('b'); b.textContent = t; return b; };
+        text.append(anzahl === 1 ? '#Aufwachfrage' : '#Aufwachfragen');
+        if (filterSuche) text.append(' mit ', fett(`„${document.getElementById('q').value.trim()}“`));
+        if (filterKat) text.append(filterSuche ? ' in der Kategorie ' : ' aus der Kategorie ', fett(KAT.kategorie(filterKat).name));
+        if (filterJahr) text.append(' aus dem Jahr ', fett(String(filterJahr)));
+        text.append(anzahl
+            ? (anzahl === 1 ? '. Ihr Stern leuchtet, alle anderen sind gedimmt.' : '. Ihre Sterne leuchten, alle anderen sind gedimmt.')
+            : '. Dazu leuchtet gerade kein Stern – probier einen anderen Filter.');
     }
     function alleFilterWeg() {
         filterJahr = null; filterKat = null; filterSuche = null;

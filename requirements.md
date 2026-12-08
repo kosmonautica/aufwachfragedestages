@@ -70,17 +70,18 @@
 - **Description:** A sub-site in the folder `entdecken/` with six alternative ways to browse all wake-up questions. All views load the questions live from the same GitHub source.
 - **Overview page** (`entdecken/index.html`):
   - Header link "← Zurück zur Aufwachfrage" to https://www.aufwachfrage.de
-  - Title "Sechs Wege durch alle Aufwachfragen", short intro with the live number of questions
-  - Cards in this order: Fragen-Kosmos, Archiv der Aufwachfrage, Fragen-Express, Gedanken-Netz, Gedankenblasen, History Lane
+  - Title "Sechs Wege durch alle #Aufwachfragen", short intro with the live number of questions
+  - Cards in this order: Fragen-Kosmos, Archiv der #Aufwachfrage, Fragen-Express, Gedanken-Netz, Gedankenblasen, History Lane
   - Footer: "Autor: Udo Wiegärtner · Quelle: www.aufwachfrage.de"
 - **Views:**
-  - `kosmos.html` – Fragen-Kosmos: spiral galaxy, one star per question (oldest inside); zoom, search, filter by category and year; the question dialog offers "← Vorherige Frage" and "Nächste Frage danach →"
-  - `archiv.html` – Archiv der Aufwachfrage: chronological table with year/month separators, category tags, thread links, calendar heatmap, search and category filter
+  - `kosmos.html` – Fragen-Kosmos: spiral galaxy, one star per question (oldest inside); zoom, search, filter by category and year; the large counter top left and the description below it adapt to active filters (number of matching questions, naming search term, category and year); the question dialog offers "← Vorherige Frage" and "Nächste Frage danach →"
+  - `archiv.html` – Archiv der #Aufwachfrage: chronological table with year/month separators, category tags, thread links, calendar heatmap, search and category filter
   - `express.html` – Fragen-Express: horizontally moving lanes per year or per topic; lanes can be dragged with the mouse; a vertical line marks where a lane starts over
   - `netz.html` – Gedanken-Netz: graph of related questions grouped into "Gedankenwelten"; clicking a question opens a focus view of its related questions; switching to a related question highlights the questions not shown before with a yellow frame (no text label)
   - `gedankenblasen.html` – Gedankenblasen: questions rise as bubbles; filter by category
   - `historylane.html` – History Lane: all questions published on one day (day + month) across all years, newest first, styled like the archive; day/month selection, "Heute", day-by-day browsing (buttons and arrow keys), date kept in the address (`#TT-MM`); no search and no categories. The original History-Lane page in the root folder stays unchanged for the main page
 - **Common elements (all views):**
+  - Page headings and page titles write the name literally as "#Aufwachfrage" / "#Aufwachfragen" (proper name with hashtag)
   - Navigation bar at the top: "← Alle Ansichten" (to the overview page) and "Zur aufwachfrage.de" (to https://www.aufwachfrage.de), identical on all views
   - The same 20 categories (plus "Querbeet" for uncategorised questions), assigned automatically via a concept database (`konzepte.js`, `kategorien.js`) without any AI service
   - Fuzzy search with synonyms and typo tolerance; all additionally searched terms are listed ("auch gesucht: …"), collapsed behind "+N" on small screens
