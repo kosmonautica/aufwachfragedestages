@@ -212,7 +212,7 @@
                 ax: z ? z.x : null, ay: z ? z.y : null,
                 vx: 0, vy: 0, fest: false,
                 // eigene, langsame "Atem"-Bewegung je Knoten
-                p1: Math.random() * 6.28, p2: Math.random() * 6.28, s: .6 + Math.random() * .8,
+                sx: 0, sy: 0, p1: Math.random() * 6.28, p2: Math.random() * 6.28, s: .6 + Math.random() * .8,
                 farbe: farbeGruppe(c), radius: 2.4 + Math.sqrt(netz.grad[i]) * 1.3
             };
         });
@@ -279,6 +279,16 @@
 
     // ---------- Darstellung der Übersicht ----------
     const welt2bild = (x, y) => [(x - kamera.x) * kamera.k + B / 2, (y - kamera.y) * kamera.k + H / 2];
+    // Bildschirmposition eines Knotens inklusive sanftem Schweben
+    const knotenBild = a => [(a.x - kamera.x) * kamera.k + B / 2 + a.sx, (a.y - kamera.y) * kamera.k + H / 2 + a.sy];
+    function schwebenBerechnen(zeit) {
+        const t = zeit / 1000, amp = AWF.wenigBewegung ? 0 : 3.2;
+        for (const a of knoten) {
+            // jeder Punkt zieht seine eigene, langsame Lissajous-Bahn (Periode ca. 7–16 s)
+            a.sx = (Math.sin(t * .55 * a.s + a.p1) + .5 * Math.sin(t * 1.1 * a.s + a.p2)) * amp;
+            a.sy = (Math.cos(t * .45 * a.s + a.p2) + .5 * Math.cos(t * .9 * a.s + a.p1)) * amp;
+        }
+    }
     const bild2welt = (x, y) => [(x - B / 2) / kamera.k + kamera.x, (y - H / 2) / kamera.k + kamera.y];
 
     function hervorgehoben() {
@@ -325,7 +335,7 @@
             else if (e.intern) al = .11;
             else continue;
             if (hl && !amFokus) al *= .25;
-            const [x1, y1] = welt2bild(a.x, a.y), [x2, y2] = welt2bild(b.x, b.y);
+            const [x1, y1] = knotenBild(a), [x2, y2] = knotenBild(b);
             if ((x1 < 0 && x2 < 0) || (x1 > B && x2 > B) || (y1 < 0 && y2 < 0) || (y1 > H && y2 > H)) continue;
             ctx.strokeStyle = farbe + al + ')';
             ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
@@ -334,7 +344,7 @@
         // Knoten
         const rf = Math.max(.6, Math.min(2.2, Math.sqrt(k) * 1.15));
         for (const a of knoten) {
-            const [x, y] = welt2bild(a.x, a.y);
+            const [x, y] = knotenBild(a);
             if (x < -20 || x > B + 20 || y < -20 || y > H + 20) continue;
             const an = !hl || hl.has(a.i);
             ctx.globalAlpha = an ? (a.grad ? 1 : .55) : .1;
@@ -355,7 +365,7 @@
                 const [x, y] = welt2bild(sx / g.groesse, sy / g.groesse);
                 const an = gruppenFokus === null || gruppenFokus === g.id;
                 ctx.font = `700 ${Math.round((11 + Math.sqrt(g.groesse) * .9) * (B < 720 ? .72 : 1))}px -apple-system, Segoe UI, sans-serif`;
-                const text = g.begriffe.slice(0, 2).map(netz.lesbar).join(' · ');
+                const text = g.name;
                 const bw = ctx.measureText(text).width / 2 + 6, bh = 12;
                 if (belegt.some(r => Math.abs(r.x - x) < r.w + bw && Math.abs(r.y - y) < r.h + bh)) return;
                 belegt.push({ x, y, w: bw, h: bh });
@@ -373,7 +383,7 @@
             ctx.textAlign = 'left'; ctx.textBaseline = 'top';
             const breite = 190, zh = 16, pad = 9;
             const kandidaten = knoten.filter(a => {
-                const [x, y] = welt2bild(a.x, a.y);
+                const [x, y] = knotenBild(a);
                 return x > -50 && x < B && y > -50 && y < H && (!hl || hl.has(a.i));
             }).sort((p, q) => q.grad - p.grad);
             const belegt = [];
@@ -384,7 +394,7 @@
                 const zeilen = zeilenVon(a, breite);
                 const w = Math.min(breite, Math.max(...zeilen.map(z => ctx.measureText(z).width))) + pad * 2;
                 const h = zeilen.length * zh + pad * 2 - 2;
-                const [nx, ny] = welt2bild(a.x, a.y);
+                const [nx, ny] = knotenBild(a);
                 const x = nx + a.radius * rf + 6, y = ny - h / 2;
                 if (belegt.some(r => x < r.x + r.w + 6 && x + w + 6 > r.x && y < r.y + r.h + 6 && y + h + 6 > r.y)) continue;
                 belegt.push({ x, y, w, h });
@@ -411,6 +421,7 @@
             kamera.k = kameraFlug.von.k * Math.pow(kameraFlug.nach.k / kameraFlug.von.k, e);
             if (p >= 1) kameraFlug = null;
         }
+        schwebenBerechnen(jetzt);
         zeichnen();
         if (fokus !== null) linienAktualisieren();
         requestAnimationFrame(schleife);
