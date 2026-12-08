@@ -594,9 +594,10 @@
             if (wechsel && r.rolle === 'nachbar') {
                 const frisch = !warSichtbar.has(j);
                 b.el.classList.add(frisch ? 'frisch' : 'bekannt');
-                if (frisch || j === vorher) {
-                    const m = document.createElement('span'); m.className = 'marke' + (frisch ? '' : ' vorher');
-                    m.textContent = frisch ? 'neu' : '← vorherige Frage';
+                // Nur die Frage, von der man kam, bekommt eine Beschriftung; neu hinzugekommene erkennt man am gelben Rahmen
+                if (j === vorher) {
+                    const m = document.createElement('span'); m.className = 'marke vorher';
+                    m.textContent = '← vorherige Frage';
                     b.el.querySelector('.karte').prepend(m);
                 }
             }
@@ -611,7 +612,7 @@
             const meta = boxen.get(i).el.querySelector('.meta');
             if (meta) {
                 const hinweis = document.createElement('span'); hinweis.className = 'neu-info';
-                hinweis.textContent = anzahlNeu ? `✦ ${anzahlNeu} neu dazugekommen` : 'keine neuen – alle schon gezeigt';
+                hinweis.textContent = anzahlNeu ? `✦ ${anzahlNeu} bisher nicht gezeigte Frage${anzahlNeu === 1 ? '' : 'n'} (gelb umrandet)` : 'alle verbundenen Fragen waren schon zu sehen';
                 meta.appendChild(hinweis);
             }
         }

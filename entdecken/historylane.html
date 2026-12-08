@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="de" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="description" content="History Lane: alle Aufwachfragen, die an einem bestimmten Tag erschienen sind – über alle Jahre seit 2015.">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>History Lane · Aufwachfrage</title>
+<link rel="stylesheet" href="gemeinsam.css">
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    /* Farben und Schriften wie im Archiv der Aufwachfrage */
+    :root {
+        --papier: #f1ece3; --karte: #fffdf9; --rand: #e2d9ca; --tinte: #17141f; --grau: #7a7385; --linie: #e7e1d7; --akzent: #ff4f3d; --violett: #6d4aff;
+        --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+        --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--papier); color: var(--tinte); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+
+    /* Kopf mit Datumswahl: bleibt beim Scrollen stehen */
+    .kopf { position: sticky; top: 0; z-index: 20; background: rgba(241,236,227,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--linie); padding: 12px clamp(14px, 3vw, 40px) 12px; }
+    .zeile { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; max-width: 1100px; margin: 0 auto; }
+    .titel { display: flex; align-items: baseline; gap: 12px; margin-right: auto; flex-wrap: wrap; }
+    .titel h1 { font-family: var(--serif); font-size: clamp(24px, 3vw, 34px); font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+    .titel h1 em { font-style: italic; color: var(--akzent); }
+    .titel .stand { font-size: 13px; color: var(--grau); }
+    .titel .stand b { color: var(--tinte); }
+
+    .wahl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .knopf { font: inherit; font-size: 13px; font-weight: 650; border: 1.5px solid var(--tinte); background: #fff; color: var(--tinte); border-radius: 10px; padding: 8px 12px; cursor: pointer; white-space: nowrap; }
+    .knopf:hover { background: var(--tinte); color: #fff; }
+    .knopf.heute-knopf { border-color: var(--akzent); color: var(--akzent); }
+    .knopf.heute-knopf:hover { background: var(--akzent); color: #fff; }
+    .knopf.heute-knopf[aria-pressed="true"] { background: var(--akzent); color: #fff; cursor: default; }
+    select { font: inherit; font-size: 14px; font-weight: 600; color: var(--tinte); background: #fff; border: 1.5px solid var(--tinte); border-radius: 10px; padding: 7px 8px; cursor: pointer; }
+
+    /* Inhalt */
+    main { max-width: 1100px; margin: 0 auto; padding: 0 clamp(14px, 3vw, 40px) 70px; }
+    .tageskopf { padding: 34px 0 6px; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--tinte); }
+    .tageskopf h2 { font-family: var(--serif); font-size: clamp(48px, 8vw, 92px); font-weight: 700; line-height: .9; letter-spacing: -.04em; }
+    .tageskopf p { font-size: 13px; color: var(--grau); }
+    .tageskopf p b { color: var(--tinte); }
+
+    /* Je Jahr eine Zeile: große Jahreszahl links, Fragekarte rechts */
+    .eintrag { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; align-items: start; padding-top: 18px; }
+    .eintrag .jahr { font-family: var(--serif); font-size: clamp(36px, 5vw, 54px); font-weight: 700; line-height: .9; letter-spacing: -.03em; }
+    .eintrag .jahr small { display: block; margin-top: 6px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--grau); }
+    .karte { background: var(--karte); border: 1px solid var(--rand); border-radius: 12px; box-shadow: 0 1px 2px rgba(60,45,20,.05); padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: start; transition: background .15s, border-color .15s; }
+    .karte:hover { background: #fff; border-color: #cfc3ae; }
+    .karte + .karte { margin-top: 8px; }
+    .datum { grid-column: 1 / -1; font-family: var(--mono); font-size: 12.5px; color: var(--grau); }
+    .datum b { color: var(--tinte); font-weight: 600; }
+    .text { font-size: 17px; line-height: 1.42; font-weight: 550; letter-spacing: -.005em; white-space: pre-line; overflow-wrap: anywhere; }
+    .text .ht { color: var(--violett); font-weight: 650; }
+    .text .at { color: var(--grau); }
+    .text a.url { color: var(--grau); font-size: 13px; text-decoration: none; border-bottom: 1px dotted; }
+    .disk a { font-size: 12px; font-weight: 700; text-decoration: none; color: var(--tinte); border: 1.5px solid var(--linie); border-radius: 8px; padding: 4px 8px; display: inline-flex; gap: 5px; align-items: center; white-space: nowrap; background: #fff; }
+    .disk a:hover { border-color: var(--tinte); }
+    .eintrag.dieses-jahr .jahr { color: var(--akzent); }
+
+    .leer, .status { padding: 60px 10px; text-align: center; color: var(--grau); line-height: 1.6; }
+    .leer b { color: var(--tinte); }
+
+    /* Blättern unten */
+    .blaettern { display: flex; justify-content: space-between; gap: 12px; margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--linie); }
+
+    @media (max-width: 700px) {
+        .titel .stand { display: none; }
+        .wahl { width: 100%; }
+        .wahl select { flex: 1; }
+        .knopf .lang { display: none; }
+        .eintrag { grid-template-columns: 1fr; gap: 8px; padding-top: 22px; }
+        .eintrag .jahr { display: flex; align-items: baseline; gap: 10px; }
+        .eintrag .jahr small { margin-top: 0; }
+        .karte { grid-template-columns: 1fr; }
+        .text { font-size: 16px; }
+    }
+</style>
+</head>
+<body>
+    <nav class="navi" aria-label="Navigation">
+        <a class="navi-zurueck" href="index.html"><span class="pfeil" aria-hidden="true">←</span> Alle Ansichten</a>
+        <a class="navi-haupt" href="https://www.aufwachfrage.de"><span class="lang">Zur</span><b>aufwachfrage.de</b></a>
+    </nav>
+    <header class="kopf">
+        <div class="zeile">
+            <div class="titel">
+                <h1>History <em>Lane</em></h1>
+                <span class="stand">Was wurde an diesem Tag in den letzten Jahren gefragt?</span>
+            </div>
+            <div class="wahl" role="group" aria-label="Tag auswählen">
+                <button class="knopf" id="frueher" type="button" title="Einen Tag früher (Pfeiltaste links)">←<span class="lang"> Früher</span></button>
+                <select id="tag" aria-label="Tag"></select>
+                <select id="monat" aria-label="Monat"></select>
+                <button class="knopf" id="spaeter" type="button" title="Einen Tag später (Pfeiltaste rechts)"><span class="lang">Später </span>→</button>
+                <button class="knopf heute-knopf" id="heute" type="button">Heute</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="tageskopf">
+            <h2 id="tagesTitel">–</h2>
+            <p id="tagesInfo"></p>
+        </div>
+        <div id="liste"><div class="status" id="status">Die Aufwachfragen werden geladen …</div></div>
+        <div class="blaettern">
+            <button class="knopf" id="frueher2" type="button">← <span id="frueherText">Früher</span></button>
+            <button class="knopf" id="spaeter2" type="button"><span id="spaeterText">Später</span> →</button>
+        </div>
+    </main>
+
+<script src="daten.js"></script>
+<script>
+(() => {
+    const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+    const WOCHENTAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+    const TAGE_IM_MONAT = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]; // Februar mit 29, damit auch Schalttage wählbar sind
+    const jetzt = new Date();
+    const heute = { tag: jetzt.getDate(), monat: jetzt.getMonth() + 1 };
+    let fragen = [];
+    let auswahl = { ...heute };
+
+    const tagSel = document.getElementById('tag'), monatSel = document.getElementById('monat');
+    MONATE.forEach((m, i) => monatSel.add(new Option(m, i + 1)));
+
+    // Tagesauswahl passend zum Monat füllen (gewählter Tag bleibt, wenn es ihn gibt)
+    function tageFuellen() {
+        const anzahl = TAGE_IM_MONAT[auswahl.monat - 1];
+        tagSel.textContent = '';
+        for (let t = 1; t <= anzahl; t++) tagSel.add(new Option(t + '.', t));
+        auswahl.tag = Math.min(auswahl.tag, anzahl);
+        tagSel.value = auswahl.tag;
+        monatSel.value = auswahl.monat;
+    }
+
+    // Einen Tag vor- bzw. zurückblättern (über Monats- und Jahresgrenzen hinweg, inkl. 29. Februar)
+    function verschoben(t, schritt) {
+        let { tag, monat } = t;
+        tag += schritt;
+        if (tag < 1) { monat = monat === 1 ? 12 : monat - 1; tag = TAGE_IM_MONAT[monat - 1]; }
+        else if (tag > TAGE_IM_MONAT[monat - 1]) { monat = monat === 12 ? 1 : monat + 1; tag = 1; }
+        return { tag, monat };
+    }
+    const datumText = t => `${t.tag}. ${MONATE[t.monat - 1]}`;
+
+    // Fragetext mit hervorgehobenen #Hashtags, @Erwähnungen und gekürzten Links (wie im Archiv)
+    function textElement(f) {
+        const el = document.createElement('div'); el.className = 'text';
+        const teile = f.text.split(/(#[\p{L}\d_]+|@[\w]+|https?:\/\/\S+|\[https?:\/\/[^\]]+\]\([^)]*\))/u);
+        teile.forEach((t, i) => {
+            if (!t) return;
+            if (i % 2 === 0) { el.append(t); return; }
+            if (t.startsWith('#') || t.startsWith('@')) {
+                const sp = document.createElement('span'); sp.className = t[0] === '#' ? 'ht' : 'at'; sp.textContent = t; el.appendChild(sp);
+            } else {
+                const url = (t.match(/https?:\/\/[^\])\s]+/) || [t])[0];
+                const a = document.createElement('a'); a.className = 'url'; a.href = url; a.target = '_blank'; a.rel = 'noopener';
+                a.textContent = '↗ Link'; el.appendChild(a);
+            }
+        });
+        return el;
+    }
+
+    function karte(f) {
+        const k = document.createElement('article'); k.className = 'karte';
+        const d = document.createElement('div'); d.className = 'datum';
+        d.append(WOCHENTAGE[new Date(f.zeit).getDay()] + ' ');
+        const b = document.createElement('b'); b.textContent = f.datum; d.appendChild(b);
+        const disk = document.createElement('div'); disk.className = 'disk';
+        if (f.thread) {
+            const a = document.createElement('a'); a.href = f.thread.url; a.target = '_blank'; a.rel = 'noopener';
+            a.textContent = `${f.thread.label}-Thread ↗`; disk.appendChild(a);
+        }
+        k.append(d, textElement(f), disk);
+        return k;
+    }
+
+    // Alle Fragen des gewählten Tages, nach Jahren gruppiert, neueste zuerst
+    function zeigen() {
+        tageFuellen();
+        const treffer = fragen.filter(f => f.tag === auswahl.tag && f.monat === auswahl.monat).sort((a, b) => b.zeit - a.zeit);
+        const istHeute = auswahl.tag === heute.tag && auswahl.monat === heute.monat;
+        document.getElementById('heute').setAttribute('aria-pressed', istHeute);
+        document.getElementById('tagesTitel').textContent = datumText(auswahl);
+        const jahre = [...new Set(treffer.map(f => f.jahr))];
+        const info = document.getElementById('tagesInfo');
+        info.textContent = '';
+        if (treffer.length) {
+            const n = document.createElement('b'); n.textContent = treffer.length;
+            info.append(istHeute ? 'Heute · ' : '', n, ` Aufwachfrage${treffer.length === 1 ? '' : 'n'} aus ${jahre.length} Jahr${jahre.length === 1 ? '' : 'en'}`);
+        }
+        const liste = document.getElementById('liste');
+        liste.textContent = '';
+        if (!treffer.length) {
+            const leer = document.createElement('div'); leer.className = 'leer';
+            const b = document.createElement('b'); b.textContent = datumText(auswahl);
+            leer.append('Am ', b, ' ist bisher keine Aufwachfrage erschienen.', document.createElement('br'), 'Blättere einen Tag weiter oder wähle ein anderes Datum.');
+            liste.appendChild(leer);
+        }
+        for (const jahr of jahre) {
+            const e = document.createElement('section'); e.className = 'eintrag' + (jahr === jetzt.getFullYear() ? ' dieses-jahr' : '');
+            const j = document.createElement('div'); j.className = 'jahr'; j.textContent = jahr;
+            const vor = jetzt.getFullYear() - jahr;
+            const sm = document.createElement('small');
+            sm.textContent = vor === 0 ? 'dieses Jahr' : vor === 1 ? 'vor einem Jahr' : `vor ${vor} Jahren`;
+            j.appendChild(sm);
+            const karten = document.createElement('div');
+            treffer.filter(f => f.jahr === jahr).forEach(f => karten.appendChild(karte(f)));
+            e.append(j, karten);
+            liste.appendChild(e);
+        }
+        // Blättern-Knöpfe unten mit den Nachbardaten beschriften
+        document.getElementById('frueherText').textContent = datumText(verschoben(auswahl, -1));
+        document.getElementById('spaeterText').textContent = datumText(verschoben(auswahl, 1));
+        // Datum in der Adresse merken (zum Teilen und für den Zurück-Knopf des Browsers)
+        const hash = `#${String(auswahl.tag).padStart(2, '0')}-${String(auswahl.monat).padStart(2, '0')}`;
+        if (location.hash !== hash) history.replaceState(null, '', hash);
+    }
+
+    function waehlen(t) { auswahl = t; zeigen(); }
+    function blaettern(schritt) { waehlen(verschoben(auswahl, schritt)); }
+
+    // Datum aus der Adresse lesen (#TT-MM)
+    function ausAdresse() {
+        const m = location.hash.match(/^#(\d{1,2})-(\d{1,2})$/);
+        if (!m) return null;
+        const tag = +m[1], monat = +m[2];
+        if (monat < 1 || monat > 12 || tag < 1 || tag > TAGE_IM_MONAT[monat - 1]) return null;
+        return { tag, monat };
+    }
+
+    // Eingaben
+    tagSel.addEventListener('change', () => waehlen({ tag: +tagSel.value, monat: auswahl.monat }));
+    monatSel.addEventListener('change', () => waehlen({ tag: auswahl.tag, monat: +monatSel.value }));
+    ['frueher', 'frueher2'].forEach(id => document.getElementById(id).addEventListener('click', () => blaettern(-1)));
+    ['spaeter', 'spaeter2'].forEach(id => document.getElementById(id).addEventListener('click', () => blaettern(1)));
+    document.getElementById('heute').addEventListener('click', () => waehlen({ ...heute }));
+    document.addEventListener('keydown', e => {
+        if (e.target.tagName === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.key === 'ArrowLeft') blaettern(-1);
+        if (e.key === 'ArrowRight') blaettern(1);
+    });
+    addEventListener('hashchange', () => { const t = ausAdresse(); if (t) waehlen(t); });
+
+    auswahl = ausAdresse() || { ...heute };
+    tageFuellen();
+    document.getElementById('tagesTitel').textContent = datumText(auswahl);
+
+    AWF.laden().then(daten => {
+        fragen = daten;
+        zeigen();
+    }).catch(err => {
+        document.getElementById('status').textContent = 'Die Aufwachfragen konnten nicht geladen werden. Bitte später noch einmal versuchen. (' + err.message + ')';
+    });
+})();
+</script>
+</body>
+</html>
