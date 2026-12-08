@@ -1,0 +1,51 @@
+/* Gemeinsame Navigationsleiste aller Ansichten:
+   links zurück zur Übersicht, rechts zur Hauptseite aufwachfrage.de.
+   Hell (Standard) oder dunkel (.navi.dunkel); auf Vollbild-Ansichten fest oben (.navi.fest). */
+:root { --navi-h: 46px; }
+
+.navi {
+    position: relative; z-index: 30; height: var(--navi-h);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 0 clamp(12px, 3vw, 40px);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13.5px; font-weight: 650; line-height: 1;
+    --navi-text: #1b1724; --navi-leise: rgba(27, 23, 36, .62); --navi-rand: rgba(27, 23, 36, .22); --navi-flaeche: rgba(255, 255, 255, .72);
+    color: var(--navi-text);
+}
+.navi.dunkel { --navi-text: #f2f2f8; --navi-leise: rgba(242, 242, 248, .66); --navi-rand: rgba(255, 255, 255, .26); --navi-flaeche: rgba(255, 255, 255, .09); }
+.navi.fest {
+    position: fixed; top: 0; left: 0; right: 0;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, .28), rgba(0, 0, 0, 0));
+}
+.navi.fest:not(.dunkel) { background: linear-gradient(to bottom, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0)); }
+
+.navi a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; border-radius: 999px; transition: background .2s, border-color .2s, color .2s; }
+.navi a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Zurück zur Übersicht: deutlich als Knopf */
+.navi .navi-zurueck { padding: 8px 14px 8px 10px; background: var(--navi-flaeche); border: 1.5px solid var(--navi-rand); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.navi .navi-zurueck .pfeil { font-size: 16px; line-height: 0; transition: transform .2s; }
+.navi .navi-zurueck:hover { border-color: var(--navi-text); }
+.navi .navi-zurueck:hover .pfeil { transform: translateX(-3px); }
+
+/* Zur Hauptseite */
+.navi .navi-haupt { padding: 8px 4px; color: var(--navi-leise); }
+.navi .navi-haupt:hover { color: var(--navi-text); }
+.navi .navi-haupt b { font-weight: 750; color: var(--navi-text); }
+
+@media (max-width: 420px) {
+    .navi { font-size: 12.5px; }
+    .navi .navi-haupt .lang { display: none; }
+}
+
+/* Gemeinsamer Knopf zum Zurücksetzen von Suche und Kategorie-Filter */
+.filter-weg {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13.5px; font-weight: 750; line-height: 1.2;
+    letter-spacing: 0; text-transform: none; white-space: nowrap;
+    color: #fff; background: #ff4f3d; border: 0; border-radius: 999px; padding: 7px 15px 7px 8px; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(255, 79, 61, .35); animation: filter-weg-auftauchen .35s ease-out; transition: transform .15s, box-shadow .15s;
+}
+.filter-weg b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(255, 255, 255, .25); font-size: 15px; line-height: 1; }
+.filter-weg:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(255, 79, 61, .45); }
+.filter-weg:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@keyframes filter-weg-auftauchen { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }

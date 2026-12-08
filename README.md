@@ -41,6 +41,7 @@ Eine separate Seite zur Anzeige aller Fragen, die an einem bestimmten Tag (Tag +
 ├── script.js           # Hauptseiten-Logik
 ├── historylane.js      # History-Lane Logik
 ├── test.html           # Unit Tests
+├── entdecken/          # Fünf Ansichten aller Fragen (Kosmos, Archiv, Express, Netz, Gedankenblasen)
 ├── requirements.md     # Funktionale Anforderungen
 ├── CLAUDE.md          # Entwicklungs-Workflow
 └── README.md          # Dieses Dokument
@@ -80,6 +81,7 @@ python3 -m http.server 8000
    - `style.css`
    - `script.js`
    - `historylane.js`
+   - Ordner `entdecken/` komplett (erreichbar unter `/entdecken/`)
    - Optional: `test.html` (für Testing)
 
 2. Keine Build-Steps erforderlich

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aufwachfragen entdecken · Aufwachfrage</title>
+<meta name="google" content="notranslate">
+<meta name="description" content="Alle Aufwachfragen seit 2015 entdecken: als Sternenhimmel, als Archiv, als Laufband, als Gedanken-Netz oder als aufsteigende Gedankenblasen.">
+<link rel="stylesheet" href="gemeinsam.css">
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f2f2f2; color: #222; -webkit-font-smoothing: antialiased; }
+    header { background: #262626; color: #fff; padding: 0 0 44px; }
+    header .navi { max-width: 1100px; margin: 0 auto; padding: 0 16px; height: 64px; }
+    header .innen, main { max-width: 1100px; margin: 0 auto; }
+    header .innen { padding: 0 24px; }
+    h1 { font-size: clamp(30px, 5vw, 48px); letter-spacing: -.03em; margin-top: 14px; line-height: 1.05; }
+    header p b { color: #fff; }
+    header p { color: #bdbdbd; margin-top: 12px; max-width: 640px; line-height: 1.5; }
+    main { padding: 32px 16px 60px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+    .karte { display: flex; flex-direction: column; background: #fff; border-radius: 18px; overflow: hidden; text-decoration: none; color: inherit; box-shadow: 0 2px 10px rgba(0,0,0,.06); transition: transform .2s, box-shadow .2s; }
+    .karte:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(0,0,0,.12); }
+    .vorschau { height: 150px; position: relative; overflow: hidden; display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+    .k1 .vorschau { background: radial-gradient(circle at 50% 50%, #2a2370, #070718); color: #fff; }
+    .k1 .vorschau::before { content: ''; position: absolute; inset: 0; background:
+        radial-gradient(2px 2px at 30% 40%, #7ef9ff, transparent), radial-gradient(2px 2px at 60% 30%, #ff5fb8, transparent),
+        radial-gradient(3px 3px at 45% 65%, #a78bfa, transparent), radial-gradient(2px 2px at 70% 70%, #ffc15e, transparent),
+        radial-gradient(2px 2px at 20% 75%, #7ef9ff, transparent), radial-gradient(3px 3px at 80% 45%, #ff5fb8, transparent); }
+    .k2 .vorschau { background: linear-gradient(135deg, #ffc0a8, #c8b6ff 55%, #9fe7d8); }
+    .k2 .vorschau span { background: rgba(255,255,255,.8); padding: 10px 14px; border-radius: 18px; box-shadow: 0 8px 20px rgba(0,0,0,.08); }
+    .k3 .vorschau { background: #f3efe6; border-bottom: 3px solid #111; font-size: 64px; font-weight: 900; letter-spacing: -.05em; }
+    .k3 .vorschau b { color: #ff4d1f; }
+    .k4 .vorschau { background: #161618; }
+    .k4 svg { width: 100%; height: 100%; }
+    .k5 .vorschau { display: flex; background: #fbf8f3; flex-direction: column; align-items: stretch; justify-content: center; gap: 5px; padding: 0 20px; border-bottom: 1px solid #e7e1d7; }
+    .k5 .vorschau i { font-style: normal; font-family: Georgia, serif; font-size: 26px; line-height: 1; font-weight: 700; color: #17141f; }
+    .k5 .vorschau span { display: flex; gap: 10px; font-size: 11.5px; font-weight: 600; background: #fffdf9; border: 1px solid #e2d9ca; border-radius: 7px; padding: 4px 8px; white-space: nowrap; overflow: hidden; }
+    .k5 .vorschau span em { font-style: normal; font-family: ui-monospace, monospace; color: #7a7385; }
+    .text { padding: 18px 20px 22px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .nr { font-size: 12px; font-weight: 700; letter-spacing: .1em; color: #888; text-transform: uppercase; }
+    h2 { font-size: 21px; letter-spacing: -.01em; }
+    .text p { font-size: 14px; line-height: 1.5; color: #555; flex: 1; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .tags span { font-size: 11px; font-weight: 600; background: #f0f0f0; color: #555; padding: 3px 8px; border-radius: 999px; }
+    footer { text-align: center; color: #888; font-size: 13px; padding: 0 16px 40px; }
+    footer a { color: #555; }
+</style>
+</head>
+<body>
+    <header>
+        <nav class="navi dunkel" aria-label="Navigation">
+            <a class="navi-zurueck" href="https://www.aufwachfrage.de"><span class="pfeil" aria-hidden="true">←</span> Zurück zur Aufwachfrage</a>
+        </nav>
+        <div class="innen">
+            <h1>Fünf Wege durch<br>alle Aufwachfragen</h1>
+            <p>Seit Dezember 2015 gibt es jeden Morgen eine neue Aufwachfrage – inzwischen sind es <b id="anzahl">über 1.400</b>. Such dir aus, wie du durch sie stöbern möchtest: Jede Ansicht zeigt alle Fragen, mit Suche und denselben Kategorien.</p>
+        </div>
+    </header>
+    <main>
+        <a class="karte k1" href="kosmos.html">
+            <div class="vorschau"><span><span data-anzahl>1.453</span> Sterne</span></div>
+            <div class="text">
+                <span class="nr">Sternenhimmel</span>
+                <h2>Fragen-Kosmos</h2>
+                <p>Jede Frage ist ein Stern einer Spiralgalaxie – innen die ältesten, außen die neuesten. Immer wieder leuchtet ein Stern auf und seine Frage schwebt heraus. Zoom hinein, und es werden immer mehr. Filtern kannst du nach Kategorie, Jahr oder Suchbegriff.</p>
+                <div class="tags"><span>Zoomen</span><span>Jahre</span><span>zum Staunen</span></div>
+            </div>
+        </a>
+        <a class="karte k5" href="archiv.html">
+            <div class="vorschau">
+                <i>2026</i>
+                <span style="--k:#3aa0e0"><em>08.12.</em> In welchen Situationen fühlst du dich am …</span>
+                <span style="--k:#e0306a"><em>07.12.</em> Wie hat sich dein Anspruch an dich …</span>
+                <span style="--k:#9bd12a"><em>04.12.</em> Was siehst du heute, was du am …</span>
+            </div>
+            <div class="text">
+                <span class="nr">Chronologisch</span>
+                <h2>Archiv der Aufwachfrage</h2>
+                <p>Alle Fragen der Reihe nach, mit Jahres- und Monatstrennern, Kategorien und den Links zu den Diskussionen. Die Kalender-Übersicht bringt dich zu jedem Monat; „Heute vor X Jahren“ zeigt Jubiläen.</p>
+                <div class="tags"><span>Tabelle</span><span>Kalender</span><span>zum Nachschlagen</span></div>
+            </div>
+        </a>
+        <a class="karte k3" href="express.html">
+            <div class="vorschau"><span data-anzahl-zweifarbig>1.4<b>53</b></span></div>
+            <div class="text">
+                <span class="nr">Laufbänder</span>
+                <h2>Fragen-Express</h2>
+                <p>Eine Bahn pro Jahr oder pro Thema, auf der die Fragen vorbeiziehen. Fahr mit der Maus darüber zum Anhalten oder zieh die Bahn mit der Maus. Die Suche findet auch Verwandtes – „führen“ findet zum Beispiel auch Chef, Leader und Management.</p>
+                <div class="tags"><span>Jahre</span><span>Themen</span><span>zum Stöbern</span></div>
+            </div>
+        </a>
+        <a class="karte k4" href="netz.html">
+            <div class="vorschau">
+                <svg viewBox="0 0 300 150" aria-hidden="true">
+                    <g stroke="rgba(170,170,190,.35)" stroke-width="1">
+                        <line x1="80" y1="60" x2="120" y2="90"/><line x1="120" y1="90" x2="160" y2="55"/><line x1="160" y1="55" x2="200" y2="85"/>
+                        <line x1="120" y1="90" x2="150" y2="115"/><line x1="200" y1="85" x2="235" y2="60"/><line x1="80" y1="60" x2="60" y2="100"/>
+                        <line x1="160" y1="55" x2="185" y2="30"/><line x1="200" y1="85" x2="220" y2="115"/>
+                    </g>
+                    <g><circle cx="80" cy="60" r="6" fill="#a78bfa"/><circle cx="120" cy="90" r="8" fill="#a78bfa"/><circle cx="60" cy="100" r="4" fill="#a78bfa"/>
+                    <circle cx="160" cy="55" r="7" fill="#5eead4"/><circle cx="185" cy="30" r="4" fill="#5eead4"/><circle cx="150" cy="115" r="4" fill="#f472b6"/>
+                    <circle cx="200" cy="85" r="6" fill="#f472b6"/><circle cx="235" cy="60" r="5" fill="#fbbf24"/><circle cx="220" cy="115" r="4" fill="#fbbf24"/></g>
+                </svg>
+            </div>
+            <div class="text">
+                <span class="nr">Zusammenhänge</span>
+                <h2>Gedanken-Netz</h2>
+                <p>Fragen, die inhaltlich zusammengehören, sind miteinander verbunden und bilden „Gedankenwelten“. Klick eine Frage an und hangle dich von Frage zu Frage weiter. Mit Suche und Kategorien findest du die Fragen zu deinem Thema im Netz.</p>
+                <div class="tags"><span>Netz</span><span>Verbindungen</span><span>zum Weiterdenken</span></div>
+            </div>
+        </a>
+        <a class="karte k2" href="gedankenblasen.html">
+            <div class="vorschau"><span>Worüber denkst du nach?</span></div>
+            <div class="text">
+                <span class="nr">Zum Treibenlassen</span>
+                <h2>Gedankenblasen</h2>
+                <p>Fragen steigen wie Blasen über einen Morgenhimmel. Wähl eine Kategorie oder lass dich einfach treiben. Mit einem Tipp hältst du eine Frage fest und springst zu verwandten Themen.</p>
+                <div class="tags"><span>Kategorien</span><span>Zufall</span><span>verspielt</span></div>
+            </div>
+        </a>
+    </main>
+    <footer>Autor: Udo Wiegärtner · Quelle: <a href="https://www.aufwachfrage.de" target="_blank" rel="noopener noreferrer">www.aufwachfrage.de</a></footer>
+    <script src="daten.js"></script>
+    <script>
+        // Aktuelle Zahl der Fragen nachladen (ohne Daten bleibt „über 1.400“ stehen)
+        AWF.laden().then(f => {
+            const z = AWF.zahl(f.length);
+            document.getElementById('anzahl').textContent = z;
+            document.querySelectorAll('[data-anzahl]').forEach(el => el.textContent = z);
+            // Express-Vorschau: letzte zwei Ziffern farbig
+            document.querySelectorAll('[data-anzahl-zweifarbig]').forEach(el => {
+                el.textContent = z.slice(0, -2);
+                const b = document.createElement('b'); b.textContent = z.slice(-2); el.appendChild(b);
+            });
+        }).catch(() => {});
+    </script>
+</body>
+</html>

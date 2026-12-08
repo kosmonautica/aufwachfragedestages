@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" translate="no">
 <head>
 <meta charset="UTF-8">
+<meta name="description" content="Aufwachfragen steigen wie Gedankenblasen auf – nach Kategorie filtern oder treiben lassen.">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gedankenblasen · Aufwachfrage</title>
+<link rel="stylesheet" href="gemeinsam.css">
 <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { height: 100%; }
@@ -24,12 +27,11 @@
 
     .seite { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; }
 
-    header { padding: 12px clamp(14px, 3vw, 40px) 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    header { padding: 2px clamp(14px, 3vw, 40px) 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     h1 { font-size: clamp(21px, 2.6vw, 34px); line-height: 1.05; letter-spacing: -.03em; font-weight: 850; }
     h1 em { font-style: normal; background: linear-gradient(90deg, #ff5a36, #ff3d8b, #8b5cf6); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .meta { margin-top: 3px; font-size: 13px; color: #5b5470; }
     .meta b { color: #1b1530; font-variant-numeric: tabular-nums; }
-    .zurueck { flex: 0 0 auto; color: #1b1530; text-decoration: none; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.6); border: 1px solid rgba(27,21,48,.1); }
 
     /* Themen-Chips mit Anteilsbalken */
     /* Alle Rubriken sichtbar: bei schmalem Fenster brechen sie in weitere Zeilen um */
@@ -112,8 +114,7 @@
         h1 { font-size: 20px; }
         .meta { font-size: 12px; }
         .meta .lang { display: none; }
-        .zurueck { padding: 6px 10px; font-size: 12px; }
-        .fuss p { display: none; }
+            .fuss p { display: none; }
         .fuss { justify-content: center; }
         .blase::before { display: none; }
     }
@@ -122,12 +123,16 @@
 <body>
     <div class="wolken" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <div class="seite">
+        <nav class="navi" aria-label="Navigation">
+            <a class="navi-zurueck" href="index.html"><span class="pfeil" aria-hidden="true">←</span> Alle Ansichten</a>
+            <a class="navi-haupt" href="https://www.aufwachfrage.de"><span class="lang">Zur</span><b>aufwachfrage.de</b></a>
+        </nav>
         <header>
             <div>
                 <h1>Worüber willst du <em>heute früh</em> nachdenken?</h1>
                 <p class="meta"><b id="anzahl">0</b> Aufwachfragen in <b id="themenAnzahl">21</b> Kategorien<span class="lang"> – wähle eins oder lass dich treiben</span>.</p>
             </div>
-            <a class="zurueck" href="index.html">← Konzepte</a>
+            <div id="filterWeg"></div>
         </header>
         <nav class="themen" id="themen" aria-label="Themen"></nav>
         <main class="buehne" id="buehne"><div class="status" id="status">Gedanken steigen auf …</div></main>
@@ -194,6 +199,15 @@
     function themaWaehlen(id) {
         aktivesThema = id;
         markieren();
+        // Deutlicher Knopf zum Zurücksetzen der Kategorie
+        const ort = document.getElementById('filterWeg');
+        ort.textContent = '';
+        if (id) {
+            const weg = document.createElement('button'); weg.type = 'button'; weg.className = 'filter-weg';
+            weg.innerHTML = '<b>×</b>Kategorie-Filter aufheben';
+            weg.addEventListener('click', () => themaWaehlen(null));
+            ort.appendChild(weg);
+        }
         const n = pool().length;
         AWF.hochzaehlen(document.getElementById('anzahl'), n, 600);
         // Blasen, die nicht zum Thema passen, platzen lassen

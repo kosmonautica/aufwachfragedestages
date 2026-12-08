@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" translate="no">
 <head>
 <meta charset="UTF-8">
+<meta name="description" content="Alle Aufwachfragen als Sternenhimmel: zoomen, suchen und nach Kategorie oder Jahr filtern.">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fragen-Kosmos · Aufwachfrage</title>
+<link rel="stylesheet" href="gemeinsam.css">
 <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { height: 100%; overflow: hidden; }
@@ -21,7 +24,7 @@
     #himmel.zeiger { cursor: pointer; }
 
     /* Kopfbereich mit Zähler */
-    .kopf { position: fixed; top: clamp(16px, 4vw, 36px); left: clamp(16px, 4vw, 40px); pointer-events: none; z-index: 5; }
+    .kopf { position: fixed; top: calc(var(--navi-h) + clamp(4px, 2vw, 18px)); left: clamp(16px, 4vw, 40px); pointer-events: none; z-index: 5; }
     .zaehler {
         font-size: clamp(56px, 11vw, 132px); font-weight: 800; line-height: .9; letter-spacing: -.04em;
         background: linear-gradient(100deg, #7ef9ff, #a78bfa 45%, #ff5fb8 75%, #ffc15e);
@@ -29,14 +32,20 @@
         font-variant-numeric: tabular-nums;
     }
     .unterzeile { margin-top: 10px; font-size: clamp(13px, 1.6vw, 16px); color: rgba(238, 240, 255, .72); max-width: 360px; line-height: 1.45; }
+    /* Suche und Zurücksetzen unter dem Zähler */
+    .kopf .suche { pointer-events: auto; margin-top: 14px; width: min(280px, calc(100vw - 32px)); display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 40px;
+        border-radius: 12px; border: 1px solid rgba(255,255,255,.22); background: rgba(18,16,52,.6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    .kopf .suche:focus-within { border-color: rgba(126,249,255,.7); box-shadow: 0 0 0 3px rgba(126,249,255,.15); }
+    .kopf .suche span { color: rgba(255,255,255,.5); }
+    .kopf .suche input { flex: 1; min-width: 0; font: inherit; font-size: 14px; color: #fff; background: transparent; border: 0; outline: 0; }
+    .kopf .suche input::placeholder { color: rgba(255,255,255,.45); }
+    .kopf .filter-zeile { margin-top: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+    .kopf .filter-zeile:empty { display: none; }
+    .kopf .filter-weg { pointer-events: auto; }
+    .kopf .filter-zeile small { font-size: 12px; color: rgba(255,255,255,.6); }
+    .kopf .filter-zeile .auch { pointer-events: auto; max-width: min(340px, calc(100vw - 32px)); line-height: 1.45; }
     .unterzeile b { color: #fff; font-weight: 600; }
 
-    .zurueck {
-        position: fixed; top: 18px; right: 18px; z-index: 6; color: rgba(255,255,255,.75); text-decoration: none;
-        font-size: 13px; padding: 8px 14px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px;
-        backdrop-filter: blur(8px); background: rgba(255,255,255,.05);
-    }
-    .zurueck:hover { color: #fff; border-color: rgba(255,255,255,.4); }
 
     /* Aufblitzende Fragen */
     .blitz {
@@ -86,7 +95,7 @@
     }
     .vorschau .datum { display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--f); margin-bottom: 5px; }
     .zoomknopf {
-        position: fixed; right: 18px; top: 64px; z-index: 6; font: inherit; font-size: 13px; color: #fff; cursor: pointer;
+        position: fixed; right: 18px; top: calc(var(--navi-h) + 10px); z-index: 6; font: inherit; font-size: 13px; color: #fff; cursor: pointer;
         padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1);
         backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity .2s;
     }
@@ -96,7 +105,7 @@
 
     /* Zoom-Hinweis (verschwindet nach dem ersten Zoomen) */
     .zoomtipp {
-        position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 6; pointer-events: none;
+        position: fixed; left: 50%; top: calc(var(--navi-h) + 10px); transform: translateX(-50%); z-index: 6; pointer-events: none;
         display: flex; align-items: center; gap: 10px; padding: 9px 16px 9px 12px; border-radius: 999px;
         background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
         font-size: 14px; color: #fff; transition: opacity .6s, transform .6s; white-space: nowrap;
@@ -176,14 +185,22 @@
 </style>
 </head>
 <body>
+    <nav class="navi dunkel fest" aria-label="Navigation">
+        <a class="navi-zurueck" href="index.html"><span class="pfeil" aria-hidden="true">←</span> Alle Ansichten</a>
+        <a class="navi-haupt" href="https://www.aufwachfrage.de"><span class="lang">Zur</span><b>aufwachfrage.de</b></a>
+    </nav>
     <canvas id="staub"></canvas>
     <canvas id="himmel" aria-label="Sternenhimmel aller Aufwachfragen"></canvas>
 
     <div class="kopf">
         <div class="zaehler" id="zaehler">0</div>
         <p class="unterzeile">Aufwachfragen seit <b id="seit">Dezember 2015</b>. Jeder Stern ist eine Frage – innen die ältesten, außen die neuesten.</p>
+        <form class="suche" id="suche" role="search">
+            <span aria-hidden="true">⌕</span>
+            <input id="q" type="search" placeholder="Suchen – z. B. Führung, Mut …" autocomplete="off" aria-label="Fragen durchsuchen">
+        </form>
+        <div class="filter-zeile" id="filterZeile"></div>
     </div>
-    <a class="zurueck" href="index.html">← Konzepte</a>
     <div class="hinweis">Mausrad: zoomen · Ziehen: verschieben · Klick: Frage öffnen</div>
     <div class="zoomtipp" id="zoomtipp"><span class="maus"></span><span class="desk">Mit dem <b>Mausrad</b> in den Kosmos hineinzoomen – je näher, desto mehr Fragen</span><span class="touch">Mit <b>zwei Fingern</b> hineinzoomen – je näher, desto mehr Fragen</span></div>
     <nav class="kategorien" id="kategorien" aria-label="Nach Kategorie filtern"></nav>
@@ -221,9 +238,10 @@
 
     let fragen = [], sterne = [], jahre = [], minJahr, maxJahr;
     let B = 0, H = 0, dpr = 1, R = 100, cx = 0, cy = 0, skala = 1;
-    let drehung = 0, filterJahr = null, filterKat = null, ausgewaehlt = null, schwebe = null;
+    let drehung = 0, filterJahr = null, filterKat = null, filterSuche = null, ausgewaehlt = null, schwebe = null;
     // Stern passt zu Jahres- und Kategorie-Filter?
-    const aktivStern = s => (!filterJahr || s.f.jahr === filterJahr) && (!filterKat || (filterKat === 'querbeet' ? !s.f.kategorien.length : s.f.kategorien.includes(filterKat)));
+    const aktivStern = s => (!filterJahr || s.f.jahr === filterJahr) && (!filterKat || (filterKat === 'querbeet' ? !s.f.kategorien.length : s.f.kategorien.includes(filterKat)))
+        && (!filterSuche || filterSuche.passt(s.f));
     let letzterBlitz = 0;
     let maus = { x: .5, y: .5 }, parallaxe = { x: 0, y: 0 };
     // Ansicht: Bildschirmposition = Grundposition * z + t (Zoom zum Mauszeiger hin)
@@ -344,7 +362,7 @@
     function einpassen(r) {
         const x = Math.max(linkerRand(), Math.min(B - r.w - 12, r.x));
         const kopf = document.querySelector('.kopf').getBoundingClientRect();
-        const oben = x < kopf.right + 10 ? kopf.bottom + 10 : 64;
+        const oben = x < kopf.right + 10 ? kopf.bottom + 10 : document.querySelector('.navi').getBoundingClientRect().bottom + 56;
         const y = Math.max(oben, Math.min(H - r.h - (B < 900 ? 148 : 64), r.y));
         return { x, y, w: r.w, h: r.h };
     }
@@ -491,8 +509,35 @@
 
     function filterGeaendert() {
         blitze.forEach(x => x.el.remove()); blitze.length = 0;
-        AWF.hochzaehlen(document.getElementById('zaehler'), sterne.filter(aktivStern).length, 600);
+        const anzahl = sterne.filter(aktivStern).length;
+        AWF.hochzaehlen(document.getElementById('zaehler'), anzahl, 600);
         blitzStarten();
+        // Aktive Filter benennen und einen deutlichen Knopf zum Zurücksetzen anbieten
+        const ort = document.getElementById('filterZeile');
+        ort.textContent = '';
+        if (!filterJahr && !filterKat && !filterSuche) { katOben(); return; }
+        const weg = document.createElement('button'); weg.type = 'button'; weg.className = 'filter-weg';
+        weg.innerHTML = '<b>×</b>' + (filterJahr || filterKat ? 'Filter aufheben' : 'Suche löschen');
+        weg.addEventListener('click', alleFilterWeg);
+        const info = document.createElement('small');
+        const q = document.getElementById('q').value.trim();
+        info.textContent = [filterSuche && `„${q}“`, filterKat && KAT.kategorie(filterKat).name, filterJahr].filter(Boolean).join(' · ')
+            + (anzahl ? ` – ${AWF.zahl(anzahl)} Sterne leuchten` : ' – nichts gefunden');
+        ort.append(weg, info);
+        if (filterSuche && filterSuche.auch.length) {
+            const auch = document.createElement('small'); auch.className = 'auch';
+            auch.appendChild(KAT.auchGesucht(filterSuche.auch, 6, 900));
+            ort.appendChild(auch);
+        }
+        katOben();
+    }
+    function alleFilterWeg() {
+        filterJahr = null; filterKat = null; filterSuche = null;
+        document.getElementById('q').value = '';
+        document.querySelectorAll('#legende button, #kategorien button[data-alle], #kategorien button').forEach(b => b.classList.remove('aktiv'));
+        document.querySelector('#legende button')?.classList.add('aktiv');
+        document.querySelector('#kategorien button[data-alle]')?.classList.add('aktiv');
+        filterGeaendert();
     }
 
     // Kategorien-Leiste (dieselben 20 Kategorien wie in allen Konzepten)
@@ -505,7 +550,7 @@
             const sp = document.createElement('span'); sp.textContent = k ? k.name : 'Alle Kategorien';
             const sm = document.createElement('small'); sm.textContent = AWF.zahl(anzahl);
             b.append(i, sp, sm);
-            if (!k) b.classList.add('aktiv');
+            if (!k) { b.classList.add('aktiv'); b.dataset.alle = '1'; }
             b.addEventListener('click', () => {
                 filterKat = k ? k.id : null;
                 nav.querySelectorAll('button').forEach(x => x.classList.toggle('aktiv', x === b));
@@ -516,9 +561,12 @@
         knopf(null, fragen.length);
         KAT.top(20).forEach(k => knopf(k, k.anzahl));
         KAT.einklappen(nav, 3, 900); // Handy: Rubriken brechen um, erst drei, Rest per Knopf
-        // Leiste unter dem Zähler-Kopf beginnen lassen
+        katOben();
+    }
+    // Kategorien-Leiste unter dem Zähler-Kopf beginnen lassen (Kopf wächst mit der Filterzeile)
+    function katOben() {
         const kopf = document.querySelector('.kopf').getBoundingClientRect();
-        nav.style.setProperty('--kat-top', (kopf.bottom + 22) + 'px');
+        document.getElementById('kategorien').style.setProperty('--kat-top', (kopf.bottom + 18) + 'px');
     }
 
     // Eingaben
@@ -615,12 +663,31 @@
     document.getElementById('kZu').addEventListener('click', schliessen);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') schliessen(); });
     document.getElementById('kZufall').addEventListener('click', () => {
-        oeffnen(AWF.zufall(sterne.filter(aktivStern)));
+        const pool = sterne.filter(aktivStern);
+        if (pool.length) oeffnen(AWF.zufall(pool));
     });
     document.getElementById('kNachbar').addEventListener('click', () => {
         if (ausgewaehlt) oeffnen(sterne[(ausgewaehlt.f.nr + 1) % sterne.length]);
     });
     addEventListener('resize', groesseAnpassen);
+    // Suche: unscharf mit Synonymen und Tippfehler-Toleranz (wie in allen Ansichten)
+    let suchTimer;
+    document.getElementById('q').addEventListener('input', e => {
+        clearTimeout(suchTimer);
+        suchTimer = setTimeout(() => {
+            const q = e.target.value.trim();
+            const neu = q.length >= 2 ? KAT.suche(q) : null;
+            if (!neu && !filterSuche) return;
+            filterSuche = neu;
+            filterGeaendert();
+        }, 250);
+    });
+    // Enter öffnet eine zufällige passende Frage
+    document.getElementById('suche').addEventListener('submit', e => {
+        e.preventDefault();
+        const pool = sterne.filter(aktivStern);
+        if (pool.length) oeffnen(AWF.zufall(pool));
+    });
 
     AWF.laden().then(daten => {
         fragen = KAT.zuordnen(daten);
