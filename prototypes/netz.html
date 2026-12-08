@@ -74,6 +74,15 @@
     .karte .weiter { color: var(--f); font-weight: 700; white-space: nowrap; }
     .karte .echo { color: #ffd36e; }
 
+    /* Beim Wechsel auf eine Satellitenfrage: neu hinzugekommene Fragen hervorheben, bekannte zurücknehmen */
+    .box.frisch .karte { border-color: #ffd36e; box-shadow: 0 0 0 1.5px #ffd36e, 0 0 26px rgba(255,211,110,.28), 0 12px 30px rgba(0,0,0,.35); animation: aufleuchten 1.8s ease-out; }
+    @keyframes aufleuchten { 0% { box-shadow: 0 0 0 1.5px #ffd36e, 0 0 0 14px rgba(255,211,110,.0), 0 12px 30px rgba(0,0,0,.35); }
+                             25% { box-shadow: 0 0 0 1.5px #ffd36e, 0 0 0 10px rgba(255,211,110,.35), 0 12px 30px rgba(0,0,0,.35); } }
+    .box.bekannt .schwebe { opacity: .55; transition: opacity .5s; }
+    .box.bekannt:hover .schwebe { opacity: 1; }
+    .zentrum .neu-info { color: #ffd36e; font-weight: 650; }
+    .karte .marke { display: inline-block; margin-bottom: 7px; font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; color: #1b1b21; background: #ffd36e; }
+    .karte .marke.vorher { color: #b4b4be; background: transparent; border: 1px solid rgba(255,255,255,.22); }
     .zentrum .karte { cursor: default; padding: 18px 20px 16px; border: 1.5px solid var(--f); background: rgba(30, 30, 36, .98);
                       box-shadow: 0 0 0 6px color-mix(in srgb, var(--f) 14%, transparent), 0 24px 60px rgba(0,0,0,.5); }
     .zentrum .text { font-size: 19px; line-height: 1.32; font-weight: 650; color: #fff; }
@@ -197,6 +206,7 @@
 
     // Fokus-Ansicht
     let fokus = null, pfad = [], seite = 0;
+    let lokalVorher = null;   // zuletzt im Fokus gezeigte Frage (für die Neu-Markierung)
     const boxen = new Map();          // Knotenindex → { el, x, y, w, h }
     const PRO_SEITE = 6;
     const sortierteNachbarn = i => netz.adj[i].slice().sort((x, y) => y[1] - x[1]);
@@ -552,6 +562,10 @@
         const rollen = new Map([[i, { rolle: 'zentrum' }]]);
         sichtbar.forEach(([j, w, e]) => rollen.set(j, { rolle: 'nachbar', kante: e, w }));
         const altZentrum = [...boxen.values()].find(b => b.el.dataset.rolle === 'zentrum');
+        // Wechsel von einer Frage auf eine ihrer Satelliten? Dann merken, welche Fragen schon zu sehen waren
+        const vorher = lokalVorher, wechsel = vorher !== null && vorher !== i && boxen.size > 1;
+        const warSichtbar = new Set(boxen.keys());
+        lokalVorher = i;
         const startX = altZentrum ? altZentrum.x : B / 2, startY = altZentrum ? altZentrum.y : H / 2;
 
         // Nicht mehr benötigte Boxen ausblenden
@@ -571,9 +585,29 @@
                 boxen.set(j, b);
             }
             boxInhalt(b.el, j, r.rolle, r.kante);
+            if (wechsel && r.rolle === 'nachbar') {
+                const frisch = !warSichtbar.has(j);
+                b.el.classList.add(frisch ? 'frisch' : 'bekannt');
+                if (frisch || j === vorher) {
+                    const m = document.createElement('span'); m.className = 'marke' + (frisch ? '' : ' vorher');
+                    m.textContent = frisch ? 'neu' : '← vorherige Frage';
+                    b.el.querySelector('.karte').prepend(m);
+                }
+            }
             b.w = r.rolle === 'zentrum' ? zentrumBreite : nachbarBreite;
             b.el.style.width = b.w + 'px';
             b.h = b.el.offsetHeight;
+        }
+
+        // In der Zentrumskarte zusammenfassen, was der Wechsel Neues gebracht hat
+        if (wechsel) {
+            const anzahlNeu = sichtbar.filter(([j]) => !warSichtbar.has(j)).length;
+            const meta = boxen.get(i).el.querySelector('.meta');
+            if (meta) {
+                const hinweis = document.createElement('span'); hinweis.className = 'neu-info';
+                hinweis.textContent = anzahlNeu ? `✦ ${anzahlNeu} neu dazugekommen` : 'keine neuen – alle schon gezeigt';
+                meta.appendChild(hinweis);
+            }
         }
 
         // Positionen berechnen
@@ -684,7 +718,7 @@
     function lokalSchliessen() {
         if (fokus === null) return;
         const a = knoten[fokus];
-        fokus = null; pfad = [];
+        fokus = null; pfad = []; lokalVorher = null;
         document.body.classList.remove('lokal-an');
         setTimeout(() => { if (fokus === null) { boxen.forEach(b => b.el.remove()); boxen.clear(); linienSvg.textContent = ''; } }, 400);
         fliegeZu(a.x, a.y, Math.max(1, kamera.k));
