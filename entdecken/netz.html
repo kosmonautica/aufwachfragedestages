@@ -69,7 +69,13 @@
     .box.neu { opacity: 0; }
     .box.weg { opacity: 0; pointer-events: none; }
     .box .schwebe { animation: schweben var(--dauer, 7s) ease-in-out infinite alternate; animation-delay: var(--verzug, 0s); }
-    @keyframes schweben { from { transform: translate(-4px, -3px); } to { transform: translate(4px, 4px); } }
+    /* Deutlich spürbares, aber ruhiges Hin-und-her-Schweben (Text bleibt lesbar) */
+    @keyframes schweben {
+        0%   { transform: translate(-13px, -7px) rotate(-.6deg); }
+        33%  { transform: translate(9px, -11px) rotate(.4deg); }
+        66%  { transform: translate(12px, 8px) rotate(.6deg); }
+        100% { transform: translate(-8px, 11px) rotate(-.3deg); }
+    }
     .karte {
         border-radius: 16px; padding: 13px 15px 12px; background: #222228; border: 1px solid rgba(255,255,255,.09);
         box-shadow: 0 12px 30px rgba(0,0,0,.35); cursor: pointer; transition: border-color .2s, background .2s, box-shadow .2s;
@@ -134,6 +140,16 @@
         .karte .text { font-size: 13.5px; }
         .pfad .label { display: none; }
         .erklaerung { top: calc(var(--navi-h) + 116px); }
+    }
+    /* Handy: etwas kleinerer Ausschlag, damit Karten nicht über den Rand wandern */
+    @media (max-width: 520px) {
+        .box .schwebe { animation-name: schweben-klein; }
+        @keyframes schweben-klein {
+            0%   { transform: translate(-7px, -6px) rotate(-.5deg); }
+            33%  { transform: translate(6px, -9px) rotate(.4deg); }
+            66%  { transform: translate(7px, 7px) rotate(.5deg); }
+            100% { transform: translate(-5px, 9px) rotate(-.3deg); }
+        }
     }
     @media (prefers-reduced-motion: reduce) { .box .schwebe { animation: none; } }
 </style>
@@ -510,7 +526,7 @@
         el.className = 'box ' + rolle + (el.classList.contains('neu') ? ' neu' : '');
         el.style.setProperty('--f', a.farbe);
         const schwebeEl = document.createElement('div'); schwebeEl.className = 'schwebe';
-        schwebeEl.style.setProperty('--dauer', (5 + (i % 7) * .6) + 's');
+        schwebeEl.style.setProperty('--dauer', (4.2 + (i % 7) * .5) + 's');
         schwebeEl.style.setProperty('--verzug', (-(i % 11) * .7) + 's');
         const karte = document.createElement('div'); karte.className = 'karte';
         if (rolle === 'zentrum') {

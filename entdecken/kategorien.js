@@ -164,12 +164,22 @@ const KAT = (() => {
      * ersten `sichtbar` Knöpfe sind zu sehen; der Rest erscheint per "+N weitere". Der aktive
      * Knopf bleibt immer sichtbar. Auf breiten Bildschirmen ist alles offen. */
     function einklappen(nav, sichtbar, breite = 700) {
+        // Auf schmalen Bildschirmen steht zugeklappt nur noch ein Knopf „Kategorien ▾“ da
+        // (plus die gerade gewählte Kategorie), damit oben mehr Platz für die Fragen bleibt.
+        // `sichtbar` gilt nur noch für mittlere Breiten oberhalb von 520px.
         if (!document.getElementById('einklappen-stil')) {
             const st = document.createElement('style'); st.id = 'einklappen-stil';
             st.textContent = `.rubrik-mehr { display: none !important; }
                 @media (max-width: ${breite}px) {
                     .rubriken-zu .rubrik-weg:not(.aktiv) { display: none !important; }
-                    .rubrik-mehr { display: inline-flex !important; align-items: center; border-style: dashed !important; }
+                    .rubrik-mehr { display: inline-flex !important; align-items: center; gap: 5px; font-weight: 700 !important; }
+                    .rubrik-mehr .rubrik-mehr-lang { display: none; }
+                }
+                @media (max-width: 520px) {
+                    .rubriken-zu > button:not(.rubrik-mehr):not(.aktiv),
+                    .rubriken-zu > button.aktiv[data-alle], .rubriken-zu > button.aktiv[data-id=""] { display: none !important; }
+                    .rubrik-mehr .rubrik-mehr-lang { display: inline; }
+                    .rubrik-mehr .rubrik-mehr-kurz { display: none; }
                 }`;
             document.head.appendChild(st);
         }
@@ -177,9 +187,22 @@ const KAT = (() => {
         knoepfe.slice(sichtbar).forEach(b => b.classList.add('rubrik-weg'));
         const mehr = document.createElement('button');
         mehr.type = 'button'; mehr.className = 'rubrik-mehr';
+        mehr.setAttribute('aria-expanded', 'false');
         const weitere = knoepfe.length - sichtbar;
-        const beschriften = () => { mehr.textContent = nav.classList.contains('rubriken-zu') ? `+${weitere} weitere ▾` : 'weniger ▴'; };
+        const beschriften = () => {
+            const zu = nav.classList.contains('rubriken-zu');
+            mehr.setAttribute('aria-expanded', String(!zu));
+            mehr.innerHTML = zu
+                ? `<span class="rubrik-mehr-kurz">+${weitere} weitere ▾</span><span class="rubrik-mehr-lang">Kategorien ▾</span>`
+                : 'weniger ▴';
+        };
         mehr.addEventListener('click', e => { e.stopPropagation(); nav.classList.toggle('rubriken-zu'); beschriften(); });
+        // Nach der Wahl einer Kategorie klappt die Liste wieder zu
+        nav.addEventListener('click', e => {
+            const b = e.target.closest('button');
+            if (!b || b === mehr || nav.classList.contains('rubriken-zu')) return;
+            nav.classList.add('rubriken-zu'); beschriften();
+        });
         nav.classList.add('rubriken-zu'); beschriften();
         nav.appendChild(mehr);
     }
