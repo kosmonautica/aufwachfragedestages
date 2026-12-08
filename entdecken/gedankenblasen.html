@@ -28,6 +28,7 @@
     .seite { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; }
 
     header { padding: 2px clamp(14px, 3vw, 40px) 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    @media (max-width: 520px) { header { flex-wrap: wrap; row-gap: 6px; } header > div:first-child { flex: 1 1 100%; } }
     h1 { font-size: clamp(21px, 2.6vw, 34px); line-height: 1.05; letter-spacing: -.03em; font-weight: 850; }
     h1 em { font-style: normal; background: linear-gradient(90deg, #ff5a36, #ff3d8b, #8b5cf6); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .meta { margin-top: 3px; font-size: 13px; color: #5b5470; }
