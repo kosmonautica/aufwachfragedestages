@@ -41,7 +41,7 @@ Eine separate Seite zur Anzeige aller Fragen, die an einem bestimmten Tag (Tag +
 ├── script.js           # Hauptseiten-Logik
 ├── historylane.js      # History-Lane Logik
 ├── test.html           # Unit Tests
-├── entdecken/          # Fünf Ansichten aller Fragen (Kosmos, Archiv, Express, Netz, Gedankenblasen)
+├── entdecken/          # Sechs Ansichten aller Fragen (Kosmos, Archiv, Express, Netz, Gedankenblasen, History Lane)
 ├── requirements.md     # Funktionale Anforderungen
 ├── CLAUDE.md          # Entwicklungs-Workflow
 └── README.md          # Dieses Dokument

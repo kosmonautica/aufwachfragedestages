@@ -12,7 +12,7 @@ Minimalistic static website that displays random wake-up questions from a GitHub
 
 - **Main page:** `index.html`, `style.css`, `script.js`
 - **History-Lane page:** `historylane.html`, `historylane.js` (shares `style.css`)
-- **Entdecken views:** folder `entdecken/` – overview `index.html` plus `kosmos.html`, `archiv.html`, `express.html`, `netz.html`, `gedankenblasen.html`; shared `gemeinsam.css`, `daten.js`, `konzepte.js`, `kategorien.js`, `netz-analyse.js`
+- **Entdecken views:** folder `entdecken/` – overview `index.html` plus `kosmos.html`, `archiv.html`, `express.html`, `netz.html`, `gedankenblasen.html`, `historylane.html`; shared `gemeinsam.css`, `daten.js`, `konzepte.js`, `kategorien.js`, `netz-analyse.js`
 - **Testing:** `test.html` (unit tests)
 - **Languages:** HTML5, CSS3, Vanilla JavaScript (ES6+)
 - **No frameworks, libraries, or build tools**

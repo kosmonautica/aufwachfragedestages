@@ -216,7 +216,7 @@
         <div class="praefix" id="kPraefix"></div>
         <div class="frage" id="kFrage"></div>
         <div class="aktionen">
-            <button class="primaer" id="kZufall">✦ Zufälliger Stern</button>
+            <button id="kVorher">← Vorherige Frage</button>
             <button id="kNachbar">Nächste Frage danach →</button>
             <a class="knopf" id="kThread" target="_blank" rel="noopener"></a>
         </div>
@@ -662,9 +662,9 @@
     schleier.addEventListener('click', schliessen);
     document.getElementById('kZu').addEventListener('click', schliessen);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') schliessen(); });
-    document.getElementById('kZufall').addEventListener('click', () => {
-        const pool = sterne.filter(aktivStern);
-        if (pool.length) oeffnen(AWF.zufall(pool));
+    // Chronologisch blättern: Frage davor bzw. danach
+    document.getElementById('kVorher').addEventListener('click', () => {
+        if (ausgewaehlt) oeffnen(sterne[(ausgewaehlt.f.nr - 1 + sterne.length) % sterne.length]);
     });
     document.getElementById('kNachbar').addEventListener('click', () => {
         if (ausgewaehlt) oeffnen(sterne[(ausgewaehlt.f.nr + 1) % sterne.length]);
