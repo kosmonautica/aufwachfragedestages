@@ -35,7 +35,10 @@
     .kats button:hover { border-color: var(--k); }
     .kats button.aktiv { background: var(--k); border-color: var(--k); color: #fff; }
     .kats button.aktiv small { color: rgba(255,255,255,.8); }
-    .treffer { font-size: 12px; color: var(--grau); min-height: 16px; margin-top: 2px; font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .treffer { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--grau); min-height: 16px; margin-top: 2px; font-family: var(--mono); }
+    .treffer .was { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .treffer .aufheben { flex: 0 0 auto; font: inherit; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; font-weight: 700; color: var(--tinte); background: #fff; border: 1.5px solid var(--tinte); border-radius: 999px; padding: 2px 10px; cursor: pointer; }
+    .treffer .aufheben:hover { background: var(--tinte); color: #fff; }
 
     /* Layout: Tabelle + Kalender-Heatmap */
     .rahmen { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: clamp(16px, 3vw, 40px); padding: 0 clamp(14px, 3vw, 40px) 60px; max-width: 1500px; margin: 0 auto; }
@@ -69,7 +72,8 @@
     .heute { display: inline-block; margin-left: 8px; font-size: 11px; font-weight: 700; color: #fff; background: var(--akzent); padding: 2px 7px; border-radius: 999px; vertical-align: 2px; white-space: nowrap; }
     .tags { display: flex; flex-wrap: wrap; gap: 5px; width: 210px; }
     .tags button { font: inherit; font-size: 11px; font-weight: 650; color: color-mix(in srgb, var(--k) 72%, black); background: color-mix(in srgb, var(--k) 10%, white); border: 0; border-radius: 6px; padding: 3px 7px; cursor: pointer; text-align: left; }
-    .tags button:hover { background: var(--k); color: #fff; }
+    .tags button:hover { background: color-mix(in srgb, var(--k) 22%, white); }
+    .tags button.aktiv { background: var(--k); color: #fff; box-shadow: 0 0 0 1.5px var(--k); }
     .disk { width: 140px; white-space: nowrap; }
     .disk a { font-size: 12px; font-weight: 700; text-decoration: none; color: var(--tinte); border: 1.5px solid var(--linie); border-radius: 8px; padding: 4px 8px; display: inline-flex; gap: 5px; align-items: center; }
     .disk a:hover { border-color: var(--tinte); }
@@ -248,7 +252,8 @@
         f.kategorien.forEach(id => {
             const k = KAT.kategorie(id);
             const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = k.name; bt.style.setProperty('--k', k.farbe);
-            bt.addEventListener('click', () => kategorieWaehlen(id));
+            if (id === aktiveKat) { bt.classList.add('aktiv'); bt.title = 'Filter aufheben'; } else bt.title = 'Nur Fragen dieser Kategorie zeigen';
+            bt.addEventListener('click', () => kategorieWaehlen(id, tr));
             tw.appendChild(bt);
         });
         tags.appendChild(tw);
@@ -305,10 +310,17 @@
 
         // Trefferzeile
         const tr = document.getElementById('treffer');
-        if (!filter) tr.textContent = '';
-        else if (aktiveKat) tr.textContent = `${AWF.zahl(sichtbar.length)} Fragen in „${KAT.kategorie(aktiveKat).name}“`;
-        else tr.textContent = `${AWF.zahl(sichtbar.length)} Fragen zu „${document.getElementById('q').value.trim()}“` +
-            (filter.auch.length ? ` · auch gesucht: ${filter.auch.slice(0, 8).join(', ')}${filter.auch.length > 8 ? ' …' : ''}` : '');
+        tr.textContent = '';
+        if (filter) {
+            const was = document.createElement('span'); was.className = 'was';
+            if (aktiveKat) was.textContent = `${AWF.zahl(sichtbar.length)} Fragen in „${KAT.kategorie(aktiveKat).name}“`;
+            else was.textContent = `${AWF.zahl(sichtbar.length)} Fragen zu „${document.getElementById('q').value.trim()}“` +
+                (filter.auch.length ? ` · auch gesucht: ${filter.auch.slice(0, 8).join(', ')}${filter.auch.length > 8 ? ' …' : ''}` : '');
+            const weg = document.createElement('button'); weg.type = 'button'; weg.className = 'aufheben';
+            weg.textContent = aktiveKat ? '× Filter aufheben' : '× Suche löschen';
+            weg.addEventListener('click', filterAufheben);
+            tr.append(weg, was);
+        }
         AWF.hochzaehlen(document.getElementById('anzahl'), sichtbar.length, 500);
         heatmapBauen();
         springenBauen();
@@ -363,18 +375,56 @@
         });
     }
 
-    function kategorieWaehlen(id) {
+    /* Kategorie wählen (oder abwählen, wenn sie schon aktiv ist).
+     * anker: die Fragezeile, in der geklickt wurde – sie bleibt nach dem Filtern an derselben Stelle
+     * im Blick. Ohne Anker (Klick im Seitenkopf) geht es nach oben zur neuesten passenden Frage. */
+    function kategorieWaehlen(id, anker) {
+        const ankerId = anker && anker.id, ankerTop = anker && anker.getBoundingClientRect().top;
         aktiveKat = aktiveKat === id ? null : id;
         document.getElementById('q').value = '';
         filter = aktiveKat ? KAT.kategorieFilter(aktiveKat) : null;
-        document.querySelectorAll('#kats button').forEach(b => b.classList.toggle('aktiv', b.dataset.id === aktiveKat));
+        rubrikenMarkieren();
         bauen();
+        const neu = ankerId && document.getElementById(ankerId);
+        if (neu) {
+            // sofort (ohne Gleiten) so scrollen, dass die Zeile wieder dort steht – aber nie unter dem festen Kopf
+            const kopf = document.getElementById('kopf').getBoundingClientRect().height;
+            const thead = document.querySelector('thead');
+            const th = getComputedStyle(thead).display !== 'none' ? thead.getBoundingClientRect().height : 0;
+            const sollTop = Math.max(ankerTop, kopf + th + 8);
+            window.scrollTo({ top: scrollY + neu.getBoundingClientRect().top - sollTop, behavior: 'instant' });
+            neu.classList.remove('blitz'); void neu.offsetWidth; neu.classList.add('blitz');
+        } else window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    function filterAufheben() {
+        if (aktiveKat) { kategorieWaehlen(aktiveKat); return; }
+        document.getElementById('q').value = '';
+        suchen('');
         window.scrollTo({ top: 0 });
+    }
+    // Rubriken im Kopf markieren. Eine Kategorie außerhalb der Top 20 (aus einer Zeile gewählt)
+    // erscheint dafür vorübergehend vorne in der Leiste.
+    function rubrikenMarkieren() {
+        kats.querySelector('.gast')?.remove();
+        if (aktiveKat && !kats.querySelector(`[data-id="${aktiveKat}"]`)) {
+            const k = KAT.kategorie(aktiveKat);
+            kats.prepend(rubrikKnopf(k, 'gast'));
+        }
+        kats.querySelectorAll('button[data-id]').forEach(b => b.classList.toggle('aktiv', b.dataset.id === aktiveKat));
+    }
+    function rubrikKnopf(k, klasse) {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.id = k.id; b.style.setProperty('--k', k.farbe);
+        if (klasse) b.className = klasse;
+        const i = document.createElement('i');
+        const sm = document.createElement('small'); sm.textContent = k.anzahl;
+        b.append(i, k.name, sm);
+        b.addEventListener('click', () => kategorieWaehlen(k.id));
+        return b;
     }
 
     function suchen(text) {
         aktiveKat = null;
-        document.querySelectorAll('#kats button').forEach(b => b.classList.remove('aktiv'));
+        rubrikenMarkieren();
         filter = text.trim().length >= 2 ? KAT.suche(text) : null;
         bauen();
     }
@@ -409,14 +459,7 @@
         mk.appendChild(document.createElement('span'));
         'JFMAMJJASOND'.split('').forEach(b => { const s = document.createElement('span'); s.textContent = b; mk.appendChild(s); });
         mk.appendChild(document.createElement('span'));
-        KAT.top(20).forEach(k => {
-            const b = document.createElement('button'); b.type = 'button'; b.dataset.id = k.id; b.style.setProperty('--k', k.farbe);
-            const i = document.createElement('i');
-            const sm = document.createElement('small'); sm.textContent = k.anzahl;
-            b.append(i, k.name, sm);
-            b.addEventListener('click', () => kategorieWaehlen(k.id));
-            kats.appendChild(b);
-        });
+        KAT.top(20).forEach(k => kats.appendChild(rubrikKnopf(k)));
         KAT.einklappen(kats, 5); // Handy: erst die größten Rubriken, Rest per Knopf
         bauen();
     }).catch(err => {
