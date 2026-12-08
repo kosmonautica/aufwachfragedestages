@@ -37,7 +37,7 @@ const KAT = (() => {
         { id: 'gesundheit', name: 'Akku & Energievampire', konzepte: ['gesundheit', 'energie', 'stress', 'leichtigkeit', 'schlaf', 'geduld', 'sport'] },
         { id: 'zukunft', name: 'Wandel & Innovation', konzepte: ['zukunft', 'veraenderung', 'innovation', 'kreativitaet'] },
         { id: 'technik', name: 'Social Media & Tool-Wahnsinn', konzepte: ['technik', 'socialmedia'] },
-        { id: 'gesellschaft', name: 'Weltgeschehen & Corona', konzepte: ['gesellschaft', 'politik', 'krieg', 'corona', 'umwelt', 'geld', 'mobilitaet'] },
+        { id: 'gesellschaft', name: 'Weltgeschehen', konzepte: ['gesellschaft', 'politik', 'krieg', 'corona', 'umwelt', 'geld', 'mobilitaet'] },
         { id: 'gedankenspiele', name: 'Was wäre, wenn …?', konzepte: ['gedankenspiel', 'entweder'] },
         { id: 'erinnerung', name: 'Damals & Kindheit', konzepte: ['erinnerung', 'kindheit'] },
     ];

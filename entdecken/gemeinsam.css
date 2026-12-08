@@ -16,6 +16,10 @@
     position: fixed; top: 0; left: 0; right: 0;
     background: linear-gradient(to bottom, rgba(0, 0, 0, .28), rgba(0, 0, 0, 0));
 }
+/* In einem mitlaufenden (sticky) Seitenkopf: bleibt beim Scrollen sichtbar */
+/* Bleibt beim Scrollen oben stehen, mit der Seitenfarbe hinterlegt */
+.navi.klebt { position: sticky; top: 0; background: var(--papier, #fff); box-shadow: 0 1px 0 rgba(0,0,0,.08); }
+.navi.im-kopf { padding: 0; height: 38px; margin: -4px 0 6px; }
 .navi.fest:not(.dunkel) { background: linear-gradient(to bottom, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0)); }
 
 .navi a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; border-radius: 999px; transition: background .2s, border-color .2s, color .2s; }
