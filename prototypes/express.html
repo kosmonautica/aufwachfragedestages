@@ -19,6 +19,7 @@
     .riesig { font-size: clamp(46px, 6vw, 84px); font-weight: 900; line-height: .8; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
     .kopf h1 { font-size: clamp(14px, 1.4vw, 19px); line-height: 1.05; letter-spacing: -.01em; font-weight: 800; text-transform: uppercase; }
     .kopf h1 span { color: var(--akzent); }
+    .kopf h1 #titel { color: inherit; }
     .kopf .rechts { min-width: 0; justify-self: end; width: 100%; max-width: 760px; }
     .kopf .zeile1 { display: flex; gap: 10px; align-items: stretch; }
     .kopf .zeile1 .suche { flex: 1; min-width: 0; width: auto; }
@@ -114,7 +115,7 @@
 <body>
     <section class="kopf">
         <div class="riesig" id="zaehler">0</div>
-        <h1>Fragen. <span id="jahreAnzahl">10</span> Jahre.<br>Jeden Morgen <span>eine neue.</span><br><a class="zurueck" href="index.html">← Konzepte</a></h1>
+        <h1><span id="titel">Fragen. <span id="jahreAnzahl">10</span> Jahre.<br>Jeden Morgen <span>eine neue.</span></span><br><a class="zurueck" href="index.html">← Konzepte</a></h1>
         <div class="rechts">
             <div class="zeile1">
                 <div class="umschalter" role="group" aria-label="Ansicht">
@@ -258,6 +259,27 @@
             tr.textContent = treffer.length ? `${AWF.zahl(treffer.length)} Fragen zu „${q}“${auch}` : `Nichts gefunden zu „${q}“ – probier ein anderes Wort.`;
         }
         AWF.hochzaehlen(document.getElementById('zaehler'), treffer.length, 700);
+        titelSetzen(treffer);
+    }
+
+    // Überschrift neben der großen Zahl: ungefiltert das Archiv, gefiltert klar als Auswahl erkennbar
+    function titelSetzen(treffer) {
+        const el = document.getElementById('titel');
+        el.textContent = '';
+        const zeile = (...teile) => teile.forEach(t => {
+            if (typeof t === 'string') el.append(t);
+            else { const sp = document.createElement('span'); sp.textContent = t.akzent; el.appendChild(sp); }
+        });
+        const spanne = jahre[0] - jahre[jahre.length - 1] + 1;
+        if (!filter) {
+            zeile('Fragen. ', { akzent: String(spanne) }, ' Jahre.'); el.append(document.createElement('br'));
+            zeile('Jeden Morgen ', { akzent: 'eine neue.' });
+            return;
+        }
+        const label = aktiveKat ? KAT.kategorie(aktiveKat).name : document.getElementById('q').value.trim();
+        const inJahren = new Set(treffer.map(f => f.jahr)).size;
+        zeile(treffer.length === 1 ? 'Frage zu ' : 'Fragen zu ', { akzent: `„${label}“` }); el.append(document.createElement('br'));
+        zeile(treffer.length ? `Gefiltert aus ${AWF.zahl(fragen.length)} · in ${inJahren} von ${spanne} Jahren.` : `Nichts gefunden in ${AWF.zahl(fragen.length)} Fragen.`);
     }
 
     function pillenMarkieren() {
@@ -320,7 +342,6 @@
     AWF.laden().then(daten => {
         fragen = KAT.zuordnen(daten);
         jahre = [...new Set(fragen.map(f => f.jahr))].sort((a, b) => b - a);
-        document.getElementById('jahreAnzahl').textContent = jahre[0] - jahre[jahre.length - 1] + 1;
         const vs = document.getElementById('vorschlaege');
         KAT.top(TOP).forEach(k => {
             const b = document.createElement('button'); b.type = 'button'; b.dataset.id = k.id;
