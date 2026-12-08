@@ -39,18 +39,18 @@ const KAT = (() => {
             ['lern', 'learn', 'workingoutloud', 'wol!', 'wissen', 'knowledge', 'weiterbild', 'schule', 'studi', 'universit', 'ausbildung', 'training', 'mentor', 'lehrer', 'teacher'],
         ] },
         { id: 'buecher', name: '#Nervennahrung: Bücher & Podcasts', gruppen: [
-            ['buch', 'bücher', 'book', 'lese', 'lies', 'gelesen', 'read', 'roman', 'autor'],
+            ['buch', 'bücher', 'book', 'lese', 'lies', 'gelesen', 'read!', 'reading', 'roman', 'autor'],
             ['podcast', 'ted!', 'ted-talk', 'tedtalk', 'nervennahrung', 'storytelling', 'storycubes', 'film', 'serie', 'movie', 'song', 'musik', 'music', 'lied', 'zitat', 'quote', 'talk!', 'talks!', 'vortrag', 'netflix', 'youtube'],
         ] },
         { id: 'fehler', name: 'Fehler & #Scheitern', gruppen: [
             ['fehler', 'scheiter', 'irrtum', 'irrtümer', 'lektion', 'lesson', 'fuckup', 'fuck-up', 'kulturschulden', 'technischeschulden', 'cargocult', 'cargo cult', 'versag', 'mistake', 'fail', 'misserfolg', 'falsch', 'wrong', 'schiefgeh', 'schief gegangen', 'vermassel', 'bereu', 'regret'],
         ] },
         { id: 'mut', name: '#Mut, #Angst & #Komfortzone', gruppen: [
-            ['mut!', 'mutig', 'courage', 'brave', 'wag', 'trau!', 'traust', 'getraut', 'herangetraut', 'komfortzone', 'comfortzone', 'comfort zone', 'risiko', 'risk'],
+            ['mut!', 'mutig', 'courage', 'brave', 'wagst', 'wagt!', 'gewagt', 'wage!', 'trau!', 'traust', 'getraut', 'herangetraut', 'komfortzone', 'comfortzone', 'comfort zone', 'risiko', 'risk'],
             ['angst', 'ängst', 'fear', 'afraid', 'furcht', 'fürcht', 'sorge', 'sorgen', 'wovor', 'unsicher', 'panik', 'scared'],
         ] },
         { id: 'glueck', name: 'Glück, Freude & Dankbarkeit', gruppen: [
-            ['glück', 'hoffnung', 'hoffen', 'zufrieden', 'happy', 'happiness', 'freude', 'freu', 'spaß', 'spass', 'fun!', 'froh', 'lach', 'laugh', 'genieß', 'genies', 'enjoy', 'begeister', 'enthusias', 'dankbar', 'grateful', 'gratitude'],
+            ['glück', 'hoffnung', 'hoffen', 'zufrieden', 'happy', 'happiness', 'freude', 'freust', 'freut', 'freuen', 'gefreut', 'spaß', 'spass', 'fun!', 'froh', 'lach', 'laugh', 'genieß', 'genies', 'enjoy', 'begeister', 'enthusias', 'dankbar', 'grateful', 'gratitude'],
         ] },
         { id: 'gefuehle', name: 'Gefühlslage', gruppen: [
             ['gefühl', 'fühl', 'emotion', 'feel', 'stimmung', 'mood', 'laune'],
@@ -81,7 +81,7 @@ const KAT = (() => {
         { id: 'gesundheit', name: 'Akku & Energievampire', gruppen: [
             ['gesund', 'health', 'krank', 'sick', 'sport', 'joggen', 'fitness', 'schlaf', 'sleep', 'müde', 'tired'],
             ['stress', 'burnout', 'burn-out', 'erschöpf', 'energie', 'energy', 'energievampir', 'entspann', 'relax', 'meditat', 'achtsam', 'mindful', 'resilien'],
-            ['kaffee', 'coffee', 'tee!', 'essen', 'food', 'frühstück', 'breakfast', 'kochen', 'cook'],
+            ['kaffee', 'coffee', 'tee!', 'essen!', 'food', 'frühstück', 'breakfast', 'kochen', 'cook'],
         ] },
         { id: 'zukunft', name: 'Wandel & #Innovation', gruppen: [
             ['zukunft', 'zukünft', 'future', 'morgen von', 'in zehn jahren', 'in 10 jahren', 'vision', 'utopi'],
