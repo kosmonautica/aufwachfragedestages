@@ -24,24 +24,24 @@
 
     .seite { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; }
 
-    header { padding: clamp(18px, 3vw, 34px) clamp(16px, 4vw, 48px) 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-    h1 { font-size: clamp(30px, 5.4vw, 64px); line-height: .98; letter-spacing: -.035em; font-weight: 850; max-width: 760px; }
+    header { padding: 12px clamp(14px, 3vw, 40px) 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    h1 { font-size: clamp(21px, 2.6vw, 34px); line-height: 1.05; letter-spacing: -.03em; font-weight: 850; }
     h1 em { font-style: normal; background: linear-gradient(90deg, #ff5a36, #ff3d8b, #8b5cf6); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .meta { margin-top: 10px; font-size: clamp(13px, 1.5vw, 16px); color: #5b5470; }
+    .meta { margin-top: 3px; font-size: 13px; color: #5b5470; }
     .meta b { color: #1b1530; font-variant-numeric: tabular-nums; }
-    .zurueck { flex: 0 0 auto; color: #1b1530; text-decoration: none; font-size: 13px; font-weight: 600; padding: 9px 14px; border-radius: 999px; background: rgba(255,255,255,.6); border: 1px solid rgba(27,21,48,.1); }
+    .zurueck { flex: 0 0 auto; color: #1b1530; text-decoration: none; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.6); border: 1px solid rgba(27,21,48,.1); }
 
     /* Themen-Chips mit Anteilsbalken */
-    .themen { display: flex; gap: 8px; padding: 18px clamp(16px, 4vw, 48px) 6px; overflow-x: auto; scrollbar-width: none; flex-wrap: wrap; }
+    .themen { display: flex; gap: 6px; padding: 10px clamp(14px, 3vw, 40px) 4px; overflow-x: auto; scrollbar-width: none; flex-wrap: wrap; }
     .themen::-webkit-scrollbar { display: none; }
     .chip {
         position: relative; overflow: hidden; flex: 0 0 auto; font: inherit; cursor: pointer;
-        padding: 9px 14px 11px; border-radius: 14px; border: 1.5px solid rgba(27,21,48,.08);
+        padding: 6px 11px 8px; border-radius: 12px; border: 1.5px solid rgba(27,21,48,.08);
         background: rgba(255,255,255,.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-        color: #1b1530; font-size: 14px; font-weight: 650; display: flex; align-items: baseline; gap: 7px;
+        color: #1b1530; font-size: 13px; font-weight: 650; display: flex; align-items: baseline; gap: 7px;
         transition: transform .2s, background .2s, color .2s, box-shadow .2s;
     }
-    .chip small { font-size: 12px; font-weight: 600; opacity: .55; font-variant-numeric: tabular-nums; }
+    .chip small { font-size: 11px; font-weight: 600; opacity: .55; font-variant-numeric: tabular-nums; }
     .chip::after { /* Anteil am Gesamtarchiv */
         content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: var(--anteil); background: var(--f); border-radius: 0 3px 3px 0;
     }
@@ -106,7 +106,11 @@
     .status { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: #5b5470; }
 
     @media (max-width: 640px) {
-        .themen { flex-wrap: nowrap; }
+        .themen { flex-wrap: nowrap; padding-top: 8px; }
+        h1 { font-size: 20px; }
+        .meta { font-size: 12px; }
+        .meta .lang { display: none; }
+        .zurueck { padding: 6px 10px; font-size: 12px; }
         .fuss p { display: none; }
         .fuss { justify-content: center; }
         .blase::before { display: none; }
@@ -119,7 +123,7 @@
         <header>
             <div>
                 <h1>Worüber willst du <em>heute früh</em> nachdenken?</h1>
-                <p class="meta"><b id="anzahl">0</b> Aufwachfragen in <b id="themenAnzahl">8</b> Themen – wähle eins oder lass dich treiben.</p>
+                <p class="meta"><b id="anzahl">0</b> Aufwachfragen in <b id="themenAnzahl">8</b> Themen<span class="lang"> – wähle eins oder lass dich treiben</span>.</p>
             </div>
             <a class="zurueck" href="index.html">← Konzepte</a>
         </header>
