@@ -32,9 +32,8 @@
     .zurueck { flex: 0 0 auto; color: #1b1530; text-decoration: none; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.6); border: 1px solid rgba(27,21,48,.1); }
 
     /* Themen-Chips mit Anteilsbalken */
-    .themen { display: flex; gap: 6px; padding: 10px clamp(14px, 3vw, 40px) 6px; overflow-x: auto; scrollbar-width: thin; flex-wrap: nowrap;
-        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 60px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 60px), transparent); }
-    .themen::-webkit-scrollbar { display: none; }
+    /* Alle Rubriken sichtbar: bei schmalem Fenster brechen sie in weitere Zeilen um */
+    .themen { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px clamp(14px, 3vw, 40px) 6px; }
     .chip {
         position: relative; overflow: hidden; flex: 0 0 auto; font: inherit; cursor: pointer;
         padding: 6px 11px 8px; border-radius: 12px; border: 1.5px solid rgba(27,21,48,.08);
@@ -50,6 +49,7 @@
     .chip.aktiv { background: var(--f); color: #fff; border-color: transparent; box-shadow: 0 8px 24px color-mix(in srgb, var(--f) 45%, transparent); }
     .chip.aktiv small { opacity: .85; }
     .chip.aktiv::after { background: rgba(255,255,255,.6); }
+    .themen .mehr { display: none; font: inherit; font-size: 12px; font-weight: 700; padding: 4px 10px 6px; border-radius: 12px; border: 1.5px dashed rgba(27,21,48,.3); background: transparent; color: #1b1530; cursor: pointer; }
 
     /* Bühne mit aufsteigenden Blasen */
     .buehne { position: relative; flex: 1; overflow: hidden;
@@ -107,7 +107,11 @@
     .status { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: #5b5470; }
 
     @media (max-width: 640px) {
-        .themen { flex-wrap: nowrap; padding-top: 8px; }
+        .themen { gap: 4px; padding-top: 8px; }
+        .chip { padding: 4px 8px 6px; font-size: 12px; }
+        /* Auf dem Handy erst die größten Rubriken, der Rest auf Wunsch (sonst füllen sie den Bildschirm) */
+        .themen.zu .chip:nth-child(n+7):not(.aktiv) { display: none; }
+        .themen .mehr { display: block; }
         h1 { font-size: 20px; }
         .meta { font-size: 12px; }
         .meta .lang { display: none; }
@@ -178,15 +182,19 @@
             b.dataset.id = id || '';
             nav.appendChild(b);
         };
-        // Mausrad scrollt die Chip-Zeile seitwärts
-        nav.addEventListener('wheel', e => {
-            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { nav.scrollLeft += e.deltaY; e.preventDefault(); }
-        }, { passive: false });
         chip(null, 'Alles', '#1b1530', fragen.length);
         alleThemen
             .map(t => ({ t, n: fragen.filter(f => f.themen.includes(t.id)).length }))
             .sort((a, b) => (a.t === KAT.QUERBEET) - (b.t === KAT.QUERBEET) || b.n - a.n)
             .forEach(({ t, n }) => chip(t.id, t.name, t.farbe, n));
+        // Handy: Umschalter für die restlichen Rubriken
+        const mehr = document.createElement('button');
+        mehr.type = 'button'; mehr.className = 'mehr';
+        const weitere = nav.querySelectorAll('.chip').length - 6;
+        const beschriften = () => { mehr.textContent = nav.classList.contains('zu') ? `+${weitere} weitere ▾` : 'weniger ▴'; };
+        mehr.addEventListener('click', () => { nav.classList.toggle('zu'); beschriften(); });
+        nav.classList.add('zu'); beschriften();
+        nav.appendChild(mehr);
         markieren();
     }
     function markieren() {

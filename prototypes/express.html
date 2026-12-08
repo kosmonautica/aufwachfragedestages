@@ -23,10 +23,14 @@
     .kopf .rechts { min-width: 0; justify-self: end; width: 100%; max-width: 760px; }
     .kopf .zeile1 { display: flex; gap: 10px; align-items: stretch; }
     .kopf .zeile1 .suche { flex: 1; min-width: 0; width: auto; }
-    .umschalter { display: flex; border: 3px solid var(--tinte); background: #fff; flex: 0 0 auto; }
-    .umschalter button { font: inherit; font-size: 13px; font-weight: 800; text-transform: uppercase; border: 0; background: transparent; padding: 0 12px; cursor: pointer; color: var(--tinte); }
-    .umschalter button + button { border-left: 3px solid var(--tinte); }
-    .umschalter button[aria-pressed="true"] { background: var(--tinte); color: #fff; }
+    /* Umschalter Jahre/Themen: Schiebeschalter mit wanderndem Knopf */
+    .umschalter { position: relative; display: grid; grid-template-columns: 1fr 1fr; flex: 0 0 auto; padding: 3px; border: 3px solid var(--tinte); border-radius: 999px; background: #fff; box-shadow: 3px 3px 0 var(--tinte); }
+    .umschalter::before { content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; background: var(--tinte); transition: transform .28s cubic-bezier(.3, 1.4, .5, 1); }
+    .umschalter[data-sicht="themen"]::before { transform: translateX(100%); }
+    .umschalter button { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 13px; font-weight: 800; text-transform: uppercase; border: 0; border-radius: 999px; background: transparent; padding: 0 14px; cursor: pointer; color: var(--tinte); transition: color .2s; }
+    .umschalter button[aria-pressed="false"]:hover { background: var(--gelb); }
+    .umschalter button[aria-pressed="true"] { color: #fff; cursor: default; }
+    .umschalter button .ico { font-size: 15px; line-height: 1; }
     a.zurueck { display: inline-block; margin-top: 6px; font-size: 12px; color: var(--grau); text-decoration: none; text-transform: none; letter-spacing: 0; font-weight: 500; }
     .kopf > * { min-width: 0; }
     .kopf .vorschlaege { grid-column: 1 / -1; margin-top: 2px; }
@@ -55,12 +59,13 @@
     .monate { display: flex; gap: 2px; align-items: flex-end; height: 26px; }
     .monate i { flex: 1; background: var(--tinte); min-height: 2px; }
     .monate i.null { background: #cfc9be; }
-    .spur { overflow: hidden; display: flex; align-items: center; padding: 14px 0; }
-    .band { display: flex; align-items: flex-start; gap: 14px; padding-left: 14px; width: max-content; animation: fahren var(--dauer, 60s) linear infinite; }
-    .bahn:nth-child(even) .band { animation-direction: reverse; }
-    .spur:hover .band { animation-play-state: paused; }
-    @keyframes fahren { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-    .band.statisch { animation: none; }
+    /* Laufbänder: per JS bewegt, mit gedrückter Maustaste (oder Finger) horizontal ziehbar */
+    .spur { overflow: hidden; display: flex; align-items: center; padding: 14px 0; cursor: grab; touch-action: pan-y; }
+    .spur.ziehen { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+    .spur.ziehen .ticket { cursor: grabbing; }
+    .spur.ziehen .ticket:hover { transform: none; box-shadow: none; }
+    .band { display: flex; align-items: flex-start; gap: 14px; padding-left: 14px; width: max-content; will-change: transform; }
+    .band.statisch { cursor: default; }
 
     .ticket {
         flex: 0 0 auto; width: 300px; padding: 12px 14px 14px; background: #fff; border: 2px solid var(--tinte); cursor: pointer;
@@ -95,7 +100,8 @@
     @media (max-width: 700px) {
         .kopf { grid-template-columns: auto minmax(0, 1fr); padding-top: 10px; }
         .kopf .rechts { grid-column: 1 / -1; max-width: none; }
-        .umschalter button { padding: 0 8px; font-size: 11px; }
+        .umschalter button { padding: 0 10px; font-size: 11px; }
+        .umschalter .ico { display: none; }
         .kopf .treffer { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .jahr strong.thema { font-size: 17px; }
         .vorschlaege { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -14px; padding-right: 14px; }
@@ -109,7 +115,6 @@
         .riesig { font-size: 52px; }
         .kopf h1 { font-size: 14px; }
     }
-    @media (prefers-reduced-motion: reduce) { .band { animation-duration: 400s !important; } }
 </style>
 </head>
 <body>
@@ -118,9 +123,9 @@
         <h1><span id="titel">Fragen. <span id="jahreAnzahl">10</span> Jahre.<br>Jeden Morgen <span>eine neue.</span></span><br><a class="zurueck" href="index.html">← Konzepte</a></h1>
         <div class="rechts">
             <div class="zeile1">
-                <div class="umschalter" role="group" aria-label="Ansicht">
-                    <button type="button" data-sicht="jahre" aria-pressed="true">Jahre</button>
-                    <button type="button" data-sicht="themen" aria-pressed="false">Themen</button>
+                <div class="umschalter" role="group" aria-label="Bahnen sortieren nach" data-sicht="jahre" title="Bahnen nach Jahren oder nach Themen">
+                    <button type="button" data-sicht="jahre" aria-pressed="true"><span class="ico" aria-hidden="true">▦</span>Jahre</button>
+                    <button type="button" data-sicht="themen" aria-pressed="false"><span class="ico" aria-hidden="true">◉</span>Themen</button>
                 </div>
                 <form class="suche" id="suche" role="search">
                     <label for="q" aria-hidden="true">⌕</label>
@@ -220,14 +225,92 @@
         spur.appendChild(band);
         el.append(kopf, spur);
         bahnenEl.appendChild(el);
-        if (laeuft) requestAnimationFrame(() => {
-            const tempo = 32 + (tempoSaat % 5) * 7; // Pixel pro Sekunde, je Bahn leicht unterschiedlich
-            band.style.setProperty('--dauer', (band.scrollWidth / 2 / tempo) + 's');
-        });
+        if (laeuft) {
+            // Pixel pro Sekunde, je Bahn leicht unterschiedlich; jede zweite Bahn fährt rückwärts
+            const tempo = (32 + (tempoSaat % 5) * 7) * (bahnenEl.children.length % 2 ? 1 : -1);
+            laufbandStarten(spur, band, tempo);
+        }
     }
+
+    /* Laufbänder bewegen und ziehen
+     * pos = Verschiebung nach links in Pixeln; das Band enthält die Fragen doppelt,
+     * daher läuft pos endlos im Bereich 0 … halbe Bandbreite. */
+    const laufbaender = [];
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function laufbandStarten(spur, band, tempo) {
+        const b = { band, pos: 0, tempo, breite: 0, halt: false, zug: null, schwung: 0, gezogen: false };
+        laufbaender.push(b);
+        requestAnimationFrame(() => { b.breite = band.scrollWidth / 2; });
+
+        // Maus darüber: anhalten (zum Lesen)
+        spur.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') b.halt = true; });
+        spur.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') b.halt = false; });
+
+        spur.addEventListener('pointerdown', e => {
+            if (e.button !== 0) return;
+            b.zug = { id: e.pointerId, x: e.clientX, pos: b.pos, letztX: e.clientX, letztT: performance.now(), v: 0, aktiv: false };
+            b.schwung = 0;
+        });
+        spur.addEventListener('pointermove', e => {
+            const z = b.zug;
+            if (!z || e.pointerId !== z.id) return;
+            const dx = e.clientX - z.x;
+            // erst ab ein paar Pixeln ist es ein Ziehen (sonst ein normaler Klick auf die Frage)
+            if (!z.aktiv && Math.abs(dx) > 6) {
+                z.aktiv = true;
+                spur.setPointerCapture(e.pointerId);
+                spur.classList.add('ziehen');
+            }
+            if (!z.aktiv) return;
+            b.pos = z.pos - dx;
+            const t = performance.now(), dt = Math.max(1, t - z.letztT);
+            z.v = .7 * z.v + .3 * (-(e.clientX - z.letztX) / dt * 1000); // Pixel pro Sekunde, geglättet
+            z.letztX = e.clientX; z.letztT = t;
+        });
+        const loslassen = e => {
+            const z = b.zug;
+            if (!z || e.pointerId !== z.id) return;
+            if (z.aktiv) {
+                // Schwung mitnehmen, wenn kurz vor dem Loslassen noch bewegt wurde
+                b.schwung = performance.now() - z.letztT < 80 ? Math.max(-3000, Math.min(3000, z.v)) : 0;
+                b.gezogen = true;
+                setTimeout(() => { b.gezogen = false; }, 0);
+                spur.classList.remove('ziehen');
+            }
+            b.zug = null;
+        };
+        spur.addEventListener('pointerup', loslassen);
+        spur.addEventListener('pointercancel', loslassen);
+        // Nach dem Ziehen keine Detailkarte öffnen
+        spur.addEventListener('click', e => { if (b.gezogen) { e.stopPropagation(); e.preventDefault(); } }, true);
+        spur.addEventListener('dragstart', e => e.preventDefault());
+    }
+    let letzterTakt = performance.now();
+    function takt(t) {
+        const dt = Math.min(.05, (t - letzterTakt) / 1000);
+        letzterTakt = t;
+        for (const b of laufbaender) {
+            if (!b.breite) continue;
+            if (!b.zug || !b.zug.aktiv) {
+                if (Math.abs(b.schwung) > 8) {
+                    b.pos += b.schwung * dt;
+                    b.schwung *= Math.pow(.04, dt); // ausrollen
+                } else if (!b.halt && !b.zug) {
+                    b.schwung = 0;
+                    b.pos += b.tempo * dt * (ruhig ? .15 : 1);
+                }
+            }
+            b.pos = ((b.pos % b.breite) + b.breite) % b.breite;
+            b.band.style.transform = `translateX(${-b.pos}px)`;
+        }
+        requestAnimationFrame(takt);
+    }
+    requestAnimationFrame(takt);
+    addEventListener('resize', () => laufbaender.forEach(b => { b.breite = b.band.scrollWidth / 2; }));
 
     function bahnenBauen() {
         bahnenEl.textContent = '';
+        laufbaender.length = 0;
         const passt = filter ? filter.passt : () => true;
         const treffer = fragen.filter(passt);
         if (sicht === 'jahre') {
@@ -328,7 +411,9 @@
 
     // Ansicht umschalten
     document.querySelectorAll('.umschalter button').forEach(b => b.addEventListener('click', () => {
+        if (sicht === b.dataset.sicht) return;
         sicht = b.dataset.sicht;
+        document.querySelector('.umschalter').dataset.sicht = sicht;
         document.querySelectorAll('.umschalter button').forEach(x => x.setAttribute('aria-pressed', x === b));
         bahnenBauen();
     }));
