@@ -17,7 +17,7 @@
         -webkit-font-smoothing: antialiased;
     }
     canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-    #himmel { cursor: crosshair; touch-action: manipulation; }
+    #himmel { cursor: crosshair; touch-action: none; }
     #himmel.zeiger { cursor: pointer; }
 
     /* Kopfbereich mit Zähler */
@@ -76,7 +76,22 @@
     .legende button.aktiv { background: rgba(255,255,255,.92); color: #12103a; border-color: transparent; }
     .legende button.aktiv small { opacity: .7; }
 
-    .hinweis { position: fixed; right: clamp(16px, 3vw, 32px); bottom: 70px; z-index: 5; font-size: 12px; color: rgba(255,255,255,.45); pointer-events: none; }
+    .vorschau {
+        position: fixed; left: 0; top: 0; z-index: 7; max-width: min(320px, 80vw); pointer-events: none;
+        padding: 11px 14px 12px; border-radius: 14px; white-space: pre-line;
+        background: rgba(18, 16, 52, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        border: 1px solid var(--f, rgba(255,255,255,.2)); box-shadow: 0 10px 40px rgba(0,0,0,.45);
+        font-size: 15px; line-height: 1.38; font-weight: 500; opacity: 0; transition: opacity .12s;
+    }
+    .vorschau .datum { display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--f); margin-bottom: 5px; }
+    .zoomknopf {
+        position: fixed; right: 18px; top: 64px; z-index: 6; font: inherit; font-size: 13px; color: #fff; cursor: pointer;
+        padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1);
+        backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .zoomknopf.sichtbar { opacity: 1; pointer-events: auto; }
+    #himmel.ziehen { cursor: grabbing; }
+    .hinweis { position: fixed; right: clamp(16px, 3vw, 32px); bottom: 70px; z-index: 3; font-size: 12px; color: rgba(255,255,255,.45); pointer-events: none; }
 
     /* Detailkarte */
     .schleier { position: fixed; inset: 0; z-index: 9; background: rgba(5,5,20,.45); opacity: 0; pointer-events: none; transition: opacity .3s; }
@@ -118,7 +133,9 @@
         <p class="unterzeile">Aufwachfragen seit <b id="seit">Dezember 2015</b>. Jeder Stern ist eine Frage – innen die ältesten, außen die neuesten.</p>
     </div>
     <a class="zurueck" href="index.html">← Konzepte</a>
-    <div class="hinweis">Stern antippen zum Öffnen</div>
+    <div class="hinweis">Mausrad: zoomen · Ziehen: verschieben · Klick: Frage öffnen</div>
+    <div class="vorschau" id="vorschau"></div>
+    <button class="zoomknopf" id="zoomZurueck">⤺ Ganzer Kosmos</button>
     <nav class="legende" id="legende" aria-label="Nach Jahr filtern"></nav>
     <div class="status" id="status">Der Kosmos entsteht …</div>
 
@@ -150,6 +167,9 @@
     let B = 0, H = 0, dpr = 1, R = 100, cx = 0, cy = 0, skala = 1;
     let drehung = 0, filterJahr = null, ausgewaehlt = null, schwebe = null;
     let maus = { x: .5, y: .5 }, parallaxe = { x: 0, y: 0 };
+    // Ansicht: Bildschirmposition = Grundposition * z + t (Zoom zum Mauszeiger hin)
+    const ansicht = { z: 1, tx: 0, ty: 0 };
+    let ansichtZiel = null;
     const blitze = [];
     const sprites = {};
     const TEMPO = AWF.wenigBewegung ? 0 : 1;
@@ -209,8 +229,10 @@
 
     function sternPosition(s) {
         const w = s.winkel + drehung;
-        s.x = cx + parallaxe.x * s.r + Math.cos(w) * s.r * R;
-        s.y = cy + parallaxe.y * s.r + Math.sin(w) * s.r * R * .86; // leicht geneigt
+        const bx = cx + parallaxe.x * s.r + Math.cos(w) * s.r * R;
+        const by = cy + parallaxe.y * s.r + Math.sin(w) * s.r * R * .86; // leicht geneigt
+        s.x = bx * ansicht.z + ansicht.tx;
+        s.y = by * ansicht.z + ansicht.ty;
     }
 
     // Eine zufällige Frage aufblitzen lassen
@@ -218,9 +240,11 @@
         const max = B < 640 ? 2 : 3;
         if (document.hidden || blitze.length >= max || karte.classList.contains('offen')) return;
         // Nur Sterne in einer anderen Himmelsrichtung als die schon leuchtenden – so überlappen die Etiketten kaum
-        const richtung = s => Math.atan2(s.y - cy, s.x - cx);
+        const gx = cx * ansicht.z + ansicht.tx, gy = cy * ansicht.z + ansicht.ty;
+        const richtung = s => Math.atan2(s.y - gy, s.x - gx);
         const abstand = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
-        const pool = sterne.filter(s => (!filterJahr || s.f.jahr === filterJahr) && s.r > .25 &&
+        const pool = sterne.filter(s => (!filterJahr || s.f.jahr === filterJahr) && (ansicht.z > 1.2 || s.r > .25) &&
+            s.x > 40 && s.x < B - 40 && s.y > 40 && s.y < H - 80 &&
             blitze.every(b => abstand(richtung(s), richtung(b.s)) > 1.4));
         if (!pool.length) return;
         const s = AWF.zufall(pool);
@@ -241,8 +265,10 @@
             const t = (jetzt - b.geboren) / b.dauer;
             if (t >= 1) { b.el.remove(); blitze.splice(i, 1); continue; }
             const s = b.s;
+            // Stern durch Zoomen/Verschieben aus dem Bild geraten → Etikett zügig ausblenden
+            if ((s.x < 0 || s.x > B || s.y < 0 || s.y > H) && t < .82) b.geboren = jetzt - b.dauer * .82;
             // Etikett schwebt vom Stern nach außen weg
-            const vx = s.x - cx, vy = s.y - cy, len = Math.hypot(vx, vy) || 1;
+            const vx = s.x - (cx * ansicht.z + ansicht.tx), vy = s.y - (cy * ansicht.z + ansicht.ty), len = Math.hypot(vx, vy) || 1;
             const abst = 40 + t * 60 * TEMPO;
             const w = b.el.offsetWidth, h = b.el.offsetHeight;
             let x = s.x + vx / len * abst - (vx < 0 ? w : 0);
@@ -263,12 +289,18 @@
 
     function zeichnen(jetzt) {
         ctx.clearRect(0, 0, B, H);
-        drehung += .00004 * TEMPO * 16;
+        drehung += .00064 * TEMPO / (ansicht.z * ansicht.z);
+        if (ansichtZiel) {
+            for (const k of ['z', 'tx', 'ty']) ansicht[k] += (ansichtZiel[k] - ansicht[k]) * .18;
+            if (Math.abs(ansichtZiel.z - ansicht.z) < .002) { Object.assign(ansicht, ansichtZiel); ansichtZiel = null; }
+        }
+        document.getElementById('zoomZurueck').classList.toggle('sichtbar', ansicht.z > 1.05);
         parallaxe.x += ((maus.x - .5) * -40 - parallaxe.x) * .04;
         parallaxe.y += ((maus.y - .5) * -30 - parallaxe.y) * .04;
 
         // Kern der Galaxie
-        const kern = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * .35);
+        const kx = cx * ansicht.z + ansicht.tx, ky = cy * ansicht.z + ansicht.ty;
+        const kern = ctx.createRadialGradient(kx, ky, 0, kx, ky, R * .35 * ansicht.z);
         kern.addColorStop(0, 'rgba(160,220,255,.22)');
         kern.addColorStop(1, 'rgba(160,220,255,0)');
         ctx.fillStyle = kern; ctx.fillRect(0, 0, B, H);
@@ -280,7 +312,8 @@
             const aktiv = !filterJahr || s.f.jahr === filterJahr;
             const funkeln = .55 + .45 * Math.sin(zeit * s.funkel * TEMPO + s.phase);
             let a = (aktiv ? .55 + .45 * funkeln : .07);
-            let g = s.groesse * skala * (aktiv ? 1 : .6);
+            if (s.x < -30 || s.x > B + 30 || s.y < -30 || s.y > H + 30) { s.glanz = 0; continue; }
+            let g = s.groesse * skala * Math.pow(ansicht.z, .45) * (aktiv ? 1 : .6);
             if (s.glanz > 0) { a = 1; g *= 1 + s.glanz * 1.8; s.glanz *= .96; }
             if (s === schwebe || s === ausgewaehlt) { a = 1; g *= 2.2; }
             ctx.globalAlpha = a;
@@ -362,17 +395,93 @@
     }
 
     // Eingaben
+    // Vorschau beim Darüberfahren mit der Maus
+    const vorschau = document.getElementById('vorschau');
+    function vorschauZeigen(st, px, py) {
+        if (!st) { vorschau.style.opacity = 0; return; }
+        if (vorschau.dataset.nr !== String(st.f.nr)) {
+            vorschau.dataset.nr = st.f.nr;
+            vorschau.style.setProperty('--f', st.farbe);
+            vorschau.textContent = '';
+            const d = document.createElement('span'); d.className = 'datum'; d.textContent = st.f.datum;
+            vorschau.append(d, st.f.text);
+        }
+        const w = vorschau.offsetWidth, h = vorschau.offsetHeight;
+        const x = px + 18 + w > B - 10 ? px - w - 18 : px + 18;
+        const y = Math.max(10, Math.min(H - h - 70, py - h / 2));
+        vorschau.style.transform = `translate(${x}px, ${y}px)`;
+        vorschau.style.opacity = 1;
+    }
+
+    // Zoomen um einen Bildschirmpunkt
+    function zoomen(faktor, px, py, sanft) {
+        const basis = ansichtZiel || ansicht;
+        const z = Math.max(1, Math.min(14, basis.z * faktor));
+        const f = z / basis.z;
+        let ziel = { z, tx: px - (px - basis.tx) * f, ty: py - (py - basis.ty) * f };
+        if (z === 1) ziel = { z: 1, tx: 0, ty: 0 };
+        if (sanft) ansichtZiel = ziel; else { ansichtZiel = null; Object.assign(ansicht, ziel); }
+    }
+    himmel.addEventListener('wheel', e => {
+        e.preventDefault();
+        zoomen(Math.exp(-e.deltaY * .0018), e.clientX, e.clientY, true);
+        vorschauZeigen(null);
+    }, { passive: false });
+    himmel.addEventListener('dblclick', e => zoomen(2.2, e.clientX, e.clientY, true));
+    document.getElementById('zoomZurueck').addEventListener('click', () => { ansichtZiel = { z: 1, tx: 0, ty: 0 }; });
+
+    // Ziehen zum Verschieben, zwei Finger zum Zoomen
+    const zeiger = new Map();
+    let zug = null, pinch = null;
+    himmel.addEventListener('pointerdown', e => {
+        himmel.setPointerCapture(e.pointerId);
+        zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (zeiger.size === 2) {
+            const [p1, p2] = [...zeiger.values()];
+            pinch = { d: Math.hypot(p1.x - p2.x, p1.y - p2.y), z: ansicht.z, tx: ansicht.tx, ty: ansicht.ty, mx: (p1.x + p2.x) / 2, my: (p1.y + p2.y) / 2 };
+            zug = null; return;
+        }
+        zug = { x: e.clientX, y: e.clientY, tx: ansicht.tx, ty: ansicht.ty, bewegt: false };
+    });
     himmel.addEventListener('pointermove', e => {
         maus.x = e.clientX / B; maus.y = e.clientY / H;
+        if (zeiger.has(e.pointerId)) zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pinch && zeiger.size === 2) {
+            const [p1, p2] = [...zeiger.values()];
+            const z = Math.max(1, Math.min(14, pinch.z * Math.hypot(p1.x - p2.x, p1.y - p2.y) / pinch.d));
+            const f = z / pinch.z;
+            Object.assign(ansicht, { z, tx: pinch.mx - (pinch.mx - pinch.tx) * f, ty: pinch.my - (pinch.my - pinch.ty) * f });
+            ansichtZiel = null;
+            return;
+        }
+        if (zug) {
+            const dx = e.clientX - zug.x, dy = e.clientY - zug.y;
+            if (Math.hypot(dx, dy) > 5) zug.bewegt = true;
+            if (zug.bewegt && ansicht.z > 1) {
+                ansichtZiel = null; ansicht.tx = zug.tx + dx; ansicht.ty = zug.ty + dy;
+                himmel.classList.add('ziehen'); vorschauZeigen(null);
+                return;
+            }
+        }
         if (e.pointerType === 'mouse') {
             schwebe = naechsterStern(e.clientX, e.clientY, 14);
             himmel.classList.toggle('zeiger', !!schwebe);
+            vorschauZeigen(schwebe, e.clientX, e.clientY);
         }
     });
-    himmel.addEventListener('click', e => {
-        const s = naechsterStern(e.clientX, e.clientY, e.pointerType === 'touch' ? 28 : 16);
-        if (s) oeffnen(s);
-    });
+    const loslassen = e => {
+        zeiger.delete(e.pointerId);
+        if (zeiger.size < 2) pinch = null;
+        himmel.classList.remove('ziehen');
+        if (zug && !zug.bewegt && e.type === 'pointerup') {
+            const st = naechsterStern(e.clientX, e.clientY, e.pointerType === 'touch' ? 28 : 16);
+            if (st) { vorschauZeigen(null); oeffnen(st); }
+        }
+        zug = null;
+    };
+    himmel.addEventListener('pointerup', loslassen);
+    himmel.addEventListener('pointercancel', loslassen);
+    himmel.addEventListener('pointerleave', () => { schwebe = null; vorschauZeigen(null); });
     schleier.addEventListener('click', schliessen);
     document.getElementById('kZu').addEventListener('click', schliessen);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') schliessen(); });
