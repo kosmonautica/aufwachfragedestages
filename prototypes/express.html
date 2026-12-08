@@ -14,34 +14,37 @@
     .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
 
     /* Spotlight-Band */
-    .spot { background: var(--tinte); color: #fff; padding: clamp(18px, 3vw, 30px) clamp(16px, 4vw, 48px) clamp(22px, 3vw, 34px); position: relative; overflow: hidden; }
+    .spot { background: var(--tinte); color: #fff; padding: 12px clamp(14px, 3vw, 40px) 14px; position: relative; overflow: hidden; }
     .spot .oben { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
     .spot .live { display: inline-flex; align-items: center; gap: 8px; color: var(--gelb); font-weight: 700; }
     .spot .live::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--akzent); animation: puls 1.2s infinite; }
     @keyframes puls { 50% { opacity: .2; } }
     .spot a.zurueck { color: rgba(255,255,255,.7); text-decoration: none; letter-spacing: 0; text-transform: none; font-size: 13px; }
     .spot .frage {
-        margin-top: 14px; font-size: clamp(26px, 4.6vw, 60px); font-weight: 800; line-height: 1.04; letter-spacing: -.03em;
-        min-height: 2.1em; max-width: 1200px; white-space: pre-line;
+        margin-top: 6px; font-size: clamp(19px, 2.6vw, 34px); font-weight: 800; line-height: 1.1; letter-spacing: -.025em;
+        min-height: 2.2em; max-width: 1200px; white-space: pre-line;
     }
     .spot .frage .cursor { display: inline-block; width: .5em; height: .85em; background: var(--akzent); margin-left: 4px; vertical-align: -.05em; animation: puls .8s steps(1) infinite; }
-    .spot .unten { margin-top: 14px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 14px; color: rgba(255,255,255,.65); }
+    .spot .unten { margin-top: 6px; display: flex; gap: 6px 16px; align-items: center; flex-wrap: wrap; font-size: 12px; color: rgba(255,255,255,.65); }
     .spot .unten a { color: var(--gelb); font-weight: 700; text-decoration: none; }
-    .spot .fortschritt { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--akzent); width: 0; }
+    .spot .fortschritt { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--akzent); width: 0; }
 
     /* Kopf mit Riesenzahl und Suche */
-    .kopf { display: grid; grid-template-columns: auto 1fr; gap: clamp(16px, 3vw, 40px); align-items: end; padding: clamp(20px, 3vw, 36px) clamp(16px, 4vw, 48px) 18px; border-bottom: 3px solid var(--tinte); }
-    .riesig { font-size: clamp(84px, 17vw, 230px); font-weight: 900; line-height: .78; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
-    .kopf h1 { font-size: clamp(22px, 3vw, 40px); line-height: 1; letter-spacing: -.02em; font-weight: 800; text-transform: uppercase; }
+    /* Kompakte Kopfzeile: Zahl + Titel | Suche, Vorschläge darunter */
+    .kopf { display: grid; grid-template-columns: auto auto 1fr; gap: 6px clamp(12px, 2vw, 28px); align-items: center; padding: 12px clamp(14px, 3vw, 40px) 10px; border-bottom: 3px solid var(--tinte); }
+    .riesig { font-size: clamp(46px, 6vw, 84px); font-weight: 900; line-height: .8; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+    .kopf h1 { font-size: clamp(14px, 1.4vw, 19px); line-height: 1.05; letter-spacing: -.01em; font-weight: 800; text-transform: uppercase; }
     .kopf h1 span { color: var(--akzent); }
-    .suche { margin-top: 16px; display: flex; align-items: center; gap: 0; max-width: 560px; border: 3px solid var(--tinte); background: #fff; }
-    .suche label { padding: 0 12px; font-size: 20px; }
-    .suche input { flex: 1; min-width: 0; font: inherit; font-size: 17px; font-weight: 600; border: 0; outline: 0; padding: 12px 6px; background: transparent; }
+    .kopf .rechts { min-width: 0; justify-self: end; width: 100%; max-width: 620px; }
+    .suche { display: flex; align-items: center; gap: 0; width: 100%; border: 3px solid var(--tinte); background: #fff; }
+    .suche label { padding: 0 10px; font-size: 18px; }
+    .suche input { flex: 1; min-width: 0; font: inherit; font-size: 16px; font-weight: 600; border: 0; outline: 0; padding: 8px 4px; background: transparent; }
     .suche button { font: inherit; font-weight: 800; font-size: 13px; text-transform: uppercase; border: 0; border-left: 3px solid var(--tinte); background: var(--gelb); padding: 0 14px; align-self: stretch; cursor: pointer; }
-    .vorschlaege { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; font-size: 13px; }
-    .vorschlaege button { font: inherit; font-weight: 700; border: 2px solid var(--tinte); background: transparent; padding: 3px 9px; border-radius: 999px; cursor: pointer; }
+    .vorschlaege { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; }
+    .vorschlaege button { flex: 0 0 auto; font: inherit; font-weight: 700; border: 2px solid var(--tinte); background: transparent; padding: 2px 8px; border-radius: 999px; cursor: pointer; }
     .vorschlaege button:hover { background: var(--tinte); color: #fff; }
-    .treffer { font-size: 13px; color: var(--grau); margin-top: 8px; min-height: 1.2em; }
+    .treffer { font-size: 12px; color: var(--grau); margin-top: 4px; }
+    .treffer:empty { display: none; }
 
     /* Jahres-Laufbänder */
     .bahn { display: grid; grid-template-columns: 170px 1fr; border-bottom: 2px solid var(--tinte); min-height: 132px; }
@@ -82,15 +85,19 @@
     .status { padding: 40px; text-align: center; color: var(--grau); }
 
     @media (max-width: 700px) {
-        .kopf { grid-template-columns: 1fr; }
+        .kopf { grid-template-columns: auto 1fr; padding-top: 10px; }
+        .kopf .rechts { grid-column: 1 / -1; max-width: none; }
+        .vorschlaege { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -14px; padding-right: 14px; }
+        .vorschlaege::-webkit-scrollbar { display: none; }
         .bahn { grid-template-columns: 1fr; min-height: 0; }
         .jahr { flex-direction: row; align-items: center; border-right: 0; border-bottom: 1px solid #d6d0c4; padding: 10px 16px; }
         .jahr strong { font-size: 30px; }
         .monate { width: 90px; height: 20px; }
         .ticket { width: 240px; font-size: 15px; }
         .ticket.kurz { font-size: 18px; }
-        .spot .frage { min-height: 3.2em; font-size: 24px; }
-        .riesig { font-size: 88px; }
+        .spot .frage { min-height: 3.3em; font-size: 19px; }
+        .riesig { font-size: 52px; }
+        .kopf h1 { font-size: 14px; }
     }
     @media (prefers-reduced-motion: reduce) { .band { animation-duration: 400s !important; } }
 </style>
@@ -105,8 +112,8 @@
 
     <section class="kopf">
         <div class="riesig" id="zaehler">0</div>
-        <div>
-            <h1>Fragen. <span id="jahreAnzahl">10</span> Jahre.<br>Jeden Morgen <span>eine neue.</span></h1>
+        <h1>Fragen. <span id="jahreAnzahl">10</span> Jahre.<br>Jeden Morgen <span>eine neue.</span></h1>
+        <div class="rechts">
             <form class="suche" id="suche" role="search">
                 <label for="q" aria-hidden="true">⌕</label>
                 <input id="q" type="search" placeholder="Im Archiv kramen …" autocomplete="off">
