@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fragen-Express · Aufwachfrage</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --papier: #f3efe6; --tinte: #111; --akzent: #ff4d1f; --gelb: #e6ff3d; --grau: #77716a; }
+    body {
+        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--papier); color: var(--tinte);
+        -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    }
+    .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+
+    /* Spotlight-Band */
+    .spot { background: var(--tinte); color: #fff; padding: clamp(18px, 3vw, 30px) clamp(16px, 4vw, 48px) clamp(22px, 3vw, 34px); position: relative; overflow: hidden; }
+    .spot .oben { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+    .spot .live { display: inline-flex; align-items: center; gap: 8px; color: var(--gelb); font-weight: 700; }
+    .spot .live::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--akzent); animation: puls 1.2s infinite; }
+    @keyframes puls { 50% { opacity: .2; } }
+    .spot a.zurueck { color: rgba(255,255,255,.7); text-decoration: none; letter-spacing: 0; text-transform: none; font-size: 13px; }
+    .spot .frage {
+        margin-top: 14px; font-size: clamp(26px, 4.6vw, 60px); font-weight: 800; line-height: 1.04; letter-spacing: -.03em;
+        min-height: 2.1em; max-width: 1200px; white-space: pre-line;
+    }
+    .spot .frage .cursor { display: inline-block; width: .5em; height: .85em; background: var(--akzent); margin-left: 4px; vertical-align: -.05em; animation: puls .8s steps(1) infinite; }
+    .spot .unten { margin-top: 14px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 14px; color: rgba(255,255,255,.65); }
+    .spot .unten a { color: var(--gelb); font-weight: 700; text-decoration: none; }
+    .spot .fortschritt { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--akzent); width: 0; }
+
+    /* Kopf mit Riesenzahl und Suche */
+    .kopf { display: grid; grid-template-columns: auto 1fr; gap: clamp(16px, 3vw, 40px); align-items: end; padding: clamp(20px, 3vw, 36px) clamp(16px, 4vw, 48px) 18px; border-bottom: 3px solid var(--tinte); }
+    .riesig { font-size: clamp(84px, 17vw, 230px); font-weight: 900; line-height: .78; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+    .kopf h1 { font-size: clamp(22px, 3vw, 40px); line-height: 1; letter-spacing: -.02em; font-weight: 800; text-transform: uppercase; }
+    .kopf h1 span { color: var(--akzent); }
+    .suche { margin-top: 16px; display: flex; align-items: center; gap: 0; max-width: 560px; border: 3px solid var(--tinte); background: #fff; }
+    .suche label { padding: 0 12px; font-size: 20px; }
+    .suche input { flex: 1; min-width: 0; font: inherit; font-size: 17px; font-weight: 600; border: 0; outline: 0; padding: 12px 6px; background: transparent; }
+    .suche button { font: inherit; font-weight: 800; font-size: 13px; text-transform: uppercase; border: 0; border-left: 3px solid var(--tinte); background: var(--gelb); padding: 0 14px; align-self: stretch; cursor: pointer; }
+    .vorschlaege { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; font-size: 13px; }
+    .vorschlaege button { font: inherit; font-weight: 700; border: 2px solid var(--tinte); background: transparent; padding: 3px 9px; border-radius: 999px; cursor: pointer; }
+    .vorschlaege button:hover { background: var(--tinte); color: #fff; }
+    .treffer { font-size: 13px; color: var(--grau); margin-top: 8px; min-height: 1.2em; }
+
+    /* Jahres-Laufbänder */
+    .bahn { display: grid; grid-template-columns: 170px 1fr; border-bottom: 2px solid var(--tinte); min-height: 132px; }
+    .bahn.leer { opacity: .35; min-height: 0; }
+    .bahn.leer .spur { display: none; }
+    .jahr { padding: 14px 16px; border-right: 2px solid var(--tinte); display: flex; flex-direction: column; justify-content: space-between; gap: 8px; background: var(--papier); position: relative; z-index: 2; }
+    .jahr strong { font-size: 44px; font-weight: 900; letter-spacing: -.04em; line-height: .9; }
+    .jahr small { font-size: 12px; color: var(--grau); }
+    .jahr small b { color: var(--tinte); }
+    .monate { display: flex; gap: 2px; align-items: flex-end; height: 26px; }
+    .monate i { flex: 1; background: var(--tinte); min-height: 2px; }
+    .monate i.null { background: #cfc9be; }
+    .spur { overflow: hidden; display: flex; align-items: center; padding: 14px 0; }
+    .band { display: flex; align-items: flex-start; gap: 14px; padding-left: 14px; width: max-content; animation: fahren var(--dauer, 60s) linear infinite; }
+    .bahn:nth-child(even) .band { animation-direction: reverse; }
+    .spur:hover .band { animation-play-state: paused; }
+    @keyframes fahren { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .band.statisch { animation: none; }
+
+    .ticket {
+        flex: 0 0 auto; width: 300px; padding: 12px 14px 14px; background: #fff; border: 2px solid var(--tinte); cursor: pointer;
+        font-size: 16px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; transition: transform .15s, box-shadow .15s;
+        display: flex; flex-direction: column; gap: 6px; white-space: pre-line;
+    }
+    .ticket .t { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+    .ticket .d { font-size: 11px; font-weight: 500; color: var(--grau); }
+    .ticket:hover { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(--tinte); }
+    .ticket.dunkel { background: var(--tinte); color: #fff; }
+    .ticket.dunkel .d { color: #aaa; }
+    .ticket.orange { background: var(--akzent); color: #fff; border-color: var(--akzent); }
+    .ticket.orange .d { color: rgba(255,255,255,.8); }
+    .ticket.kurz { font-size: 21px; font-weight: 800; }
+    .ticket mark { background: var(--gelb); color: var(--tinte); padding: 0 2px; }
+    .ticket.blitz { animation: blitz 1.6s ease-out; }
+    @keyframes blitz { 0%, 30% { background: var(--gelb); color: var(--tinte); transform: scale(1.06) rotate(-1.5deg); box-shadow: 8px 8px 0 var(--tinte); } }
+
+    .fussnote { padding: 24px clamp(16px, 4vw, 48px) 40px; font-size: 13px; color: var(--grau); }
+    .status { padding: 40px; text-align: center; color: var(--grau); }
+
+    @media (max-width: 700px) {
+        .kopf { grid-template-columns: 1fr; }
+        .bahn { grid-template-columns: 1fr; min-height: 0; }
+        .jahr { flex-direction: row; align-items: center; border-right: 0; border-bottom: 1px solid #d6d0c4; padding: 10px 16px; }
+        .jahr strong { font-size: 30px; }
+        .monate { width: 90px; height: 20px; }
+        .ticket { width: 240px; font-size: 15px; }
+        .ticket.kurz { font-size: 18px; }
+        .spot .frage { min-height: 3.2em; font-size: 24px; }
+        .riesig { font-size: 88px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .band { animation-duration: 400s !important; } }
+</style>
+</head>
+<body>
+    <section class="spot" aria-live="polite">
+        <div class="oben"><span class="live">Frage im Rampenlicht</span><a class="zurueck" href="index.html">← Konzepte</a></div>
+        <div class="frage" id="spotFrage"></div>
+        <div class="unten mono"><span id="spotDatum"></span><span id="spotLink"></span></div>
+        <div class="fortschritt" id="fortschritt"></div>
+    </section>
+
+    <section class="kopf">
+        <div class="riesig" id="zaehler">0</div>
+        <div>
+            <h1>Fragen. <span id="jahreAnzahl">10</span> Jahre.<br>Jeden Morgen <span>eine neue.</span></h1>
+            <form class="suche" id="suche" role="search">
+                <label for="q" aria-hidden="true">⌕</label>
+                <input id="q" type="search" placeholder="Im Archiv kramen …" autocomplete="off">
+                <button type="submit">Los</button>
+            </form>
+            <div class="vorschlaege" id="vorschlaege"></div>
+            <div class="treffer mono" id="treffer"></div>
+        </div>
+    </section>
+
+    <main id="bahnen"><div class="status">Die Laufbänder werden bestückt …</div></main>
+    <p class="fussnote">Jede Zeile ist ein Jahr, jede Karte eine Aufwachfrage. Maus drauf hält das Band an, Klick holt die Frage ins Rampenlicht.</p>
+
+<script src="daten.js"></script>
+<script>
+(() => {
+    const bahnenEl = document.getElementById('bahnen');
+    let fragen = [], jahre = [], suchbegriff = '', spotTimer = null, tippTimer = null;
+    const VORSCHLAEGE = ['Mut', 'Chef', 'Angst', 'Kaffee', 'Kind', 'Glück', 'Fehler', 'Urlaub', 'Zukunft', 'Superpower'];
+    const SPOT_DAUER = 9000;
+
+    // Text mit markierten Suchtreffern in ein Element schreiben (ohne innerHTML)
+    function textMitMarkierung(el, text, begriff) {
+        el.textContent = '';
+        if (!begriff) { el.textContent = text; return; }
+        const klein = text.toLowerCase(), b = begriff.toLowerCase();
+        let pos = 0, i;
+        while ((i = klein.indexOf(b, pos)) !== -1) {
+            el.append(text.slice(pos, i));
+            const m = document.createElement('mark'); m.textContent = text.slice(i, i + b.length); el.appendChild(m);
+            pos = i + b.length;
+        }
+        el.append(text.slice(pos));
+    }
+
+    function ticket(f) {
+        const t = document.createElement('div');
+        const r = (f.nr * 7919) % 11; // stabile, aber gemischte Varianten
+        t.className = 'ticket' + (r === 0 ? ' orange' : r < 3 ? ' dunkel' : '') + (f.text.length < 50 ? ' kurz' : '');
+        const d = document.createElement('span'); d.className = 'd mono';
+        d.textContent = f.datum + (f.thread ? ' · ' + f.thread.label : '');
+        const q = document.createElement('span'); q.className = 't';
+        textMitMarkierung(q, f.text, suchbegriff);
+        t.append(d, q);
+        t.addEventListener('click', () => spotlight(f, t));
+        t.dataset.nr = f.nr;
+        return t;
+    }
+
+    const mischen = arr => arr.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+
+    function bahnenBauen() {
+        bahnenEl.textContent = '';
+        const b = suchbegriff.toLowerCase();
+        let gesamt = 0;
+        jahre.forEach(jahr => {
+            const imJahr = fragen.filter(f => f.jahr === jahr);
+            const passend = b ? imJahr.filter(f => f.text.toLowerCase().includes(b)) : imJahr;
+            gesamt += passend.length;
+
+            const bahn = document.createElement('section');
+            bahn.className = 'bahn' + (passend.length ? '' : ' leer');
+            const kopf = document.createElement('div'); kopf.className = 'jahr';
+            const st = document.createElement('strong'); st.textContent = jahr;
+            const sm = document.createElement('small');
+            const bb = document.createElement('b'); bb.textContent = AWF.zahl(passend.length);
+            sm.append(bb, b ? ` von ${imJahr.length} Fragen` : ' Fragen');
+            // Mini-Balkendiagramm: Fragen pro Monat
+            const mon = document.createElement('div'); mon.className = 'monate'; mon.title = 'Fragen pro Monat';
+            const proMonat = Array.from({ length: 12 }, (_, m) => passend.filter(f => f.monat === m + 1).length);
+            const max = Math.max(1, ...proMonat);
+            proMonat.forEach(n => { const i = document.createElement('i'); i.style.height = (n / max * 100) + '%'; if (!n) i.className = 'null'; mon.appendChild(i); });
+            kopf.append(st, sm, mon);
+
+            const spur = document.createElement('div'); spur.className = 'spur';
+            const band = document.createElement('div'); band.className = 'band';
+            const auswahl = mischen(passend).slice(0, 28);
+            const laeuft = auswahl.length >= 4;
+            const reihe = laeuft ? [...auswahl, ...auswahl] : auswahl; // doppelt für nahtlose Schleife
+            reihe.forEach(f => band.appendChild(ticket(f)));
+            if (!laeuft) band.classList.add('statisch');
+            spur.appendChild(band);
+            bahn.append(kopf, spur);
+            bahnenEl.appendChild(bahn);
+            if (laeuft) {
+                // Tempo in Pixel pro Sekunde, je Bahn leicht unterschiedlich
+                requestAnimationFrame(() => {
+                    const tempo = 32 + (jahr % 5) * 7;
+                    band.style.setProperty('--dauer', (band.scrollWidth / 2 / tempo) + 's');
+                });
+            }
+        });
+        document.getElementById('treffer').textContent = b
+            ? (gesamt ? `${AWF.zahl(gesamt)} Fragen enthalten „${suchbegriff}“` : `Keine Frage enthält „${suchbegriff}“ – probier ein anderes Wort.`)
+            : '';
+        return gesamt;
+    }
+
+    // Frage ins Rampenlicht holen: Schreibmaschinen-Effekt + Ticket aufblitzen lassen
+    function spotlight(f, ticketEl) {
+        clearInterval(tippTimer);
+        const el = document.getElementById('spotFrage');
+        const voll = f.text;
+        let i = 0;
+        const cursor = document.createElement('span'); cursor.className = 'cursor';
+        const schreiben = () => { el.textContent = voll.slice(0, i); el.appendChild(cursor); };
+        if (AWF.wenigBewegung) { i = voll.length; schreiben(); }
+        else tippTimer = setInterval(() => { i += 2; schreiben(); if (i >= voll.length) clearInterval(tippTimer); }, 22);
+        schreiben();
+        document.getElementById('spotDatum').textContent = `${f.datum} · Frage ${AWF.zahl(f.nr + 1)} von ${AWF.zahl(fragen.length)}`;
+        const link = document.getElementById('spotLink'); link.textContent = '';
+        if (f.thread) {
+            const a = document.createElement('a'); a.href = f.thread.url; a.target = '_blank'; a.rel = 'noopener';
+            a.textContent = `→ Antworten auf ${f.thread.label}`; link.appendChild(a);
+        }
+        if (ticketEl) { ticketEl.classList.remove('blitz'); void ticketEl.offsetWidth; ticketEl.classList.add('blitz'); }
+        // Fortschrittsbalken bis zum nächsten automatischen Wechsel
+        const fb = document.getElementById('fortschritt');
+        fb.style.transition = 'none'; fb.style.width = '0';
+        requestAnimationFrame(() => requestAnimationFrame(() => { fb.style.transition = `width ${SPOT_DAUER}ms linear`; fb.style.width = '100%'; }));
+        clearTimeout(spotTimer);
+        spotTimer = setTimeout(zufallsSpot, SPOT_DAUER);
+    }
+
+    // Zufällig ein gerade sichtbares Ticket wählen
+    function zufallsSpot() {
+        const sichtbar = [...document.querySelectorAll('.ticket')].filter(t => {
+            const r = t.getBoundingClientRect();
+            return r.left > 0 && r.right < innerWidth && r.top > 0 && r.bottom < innerHeight;
+        });
+        if (sichtbar.length) {
+            const t = AWF.zufall(sichtbar);
+            spotlight(fragen[+t.dataset.nr], t);
+        } else {
+            const p = suchbegriff ? fragen.filter(f => f.text.toLowerCase().includes(suchbegriff.toLowerCase())) : fragen;
+            spotlight(AWF.zufall(p.length ? p : fragen));
+        }
+    }
+
+    function suchen(wort) {
+        suchbegriff = wort.trim();
+        document.getElementById('q').value = suchbegriff;
+        const n = bahnenBauen();
+        AWF.hochzaehlen(document.getElementById('zaehler'), suchbegriff ? n : fragen.length, 700);
+        setTimeout(zufallsSpot, 300);
+    }
+
+    document.getElementById('suche').addEventListener('submit', e => { e.preventDefault(); suchen(document.getElementById('q').value); });
+    let entprellen;
+    document.getElementById('q').addEventListener('input', e => {
+        clearTimeout(entprellen);
+        entprellen = setTimeout(() => { if (e.target.value.trim().length !== 1) suchen(e.target.value); }, 350);
+    });
+    const vs = document.getElementById('vorschlaege');
+    VORSCHLAEGE.forEach(w => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = w;
+        b.addEventListener('click', () => suchen(suchbegriff === w ? '' : w));
+        vs.appendChild(b);
+    });
+
+    AWF.laden().then(daten => {
+        fragen = daten;
+        jahre = [...new Set(fragen.map(f => f.jahr))].sort((a, b) => b - a);
+        document.getElementById('jahreAnzahl').textContent = jahre[0] - jahre[jahre.length - 1] + 1;
+        AWF.hochzaehlen(document.getElementById('zaehler'), fragen.length);
+        bahnenBauen();
+        setTimeout(zufallsSpot, 400);
+    }).catch(err => {
+        console.error(err);
+        bahnenEl.innerHTML = '<div class="status">Die Aufwachfragen konnten gerade nicht geladen werden. Bitte später noch einmal versuchen.</div>';
+    });
+})();
+</script>
+</body>
+</html>

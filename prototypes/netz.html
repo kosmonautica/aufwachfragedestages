@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Gedanken-Netz · Aufwachfrage</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #161618; color: #dcddde; -webkit-font-smoothing: antialiased; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    canvas.ziehen { cursor: grabbing; }
+    canvas.zeiger { cursor: pointer; }
+
+    .glas { background: rgba(32, 32, 36, .82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; }
+
+    /* Kopf */
+    .kopf { position: fixed; top: 14px; left: 14px; right: 14px; display: flex; gap: 10px; align-items: flex-start; pointer-events: none; z-index: 5; }
+    .kopf > * { pointer-events: auto; }
+    .titel { padding: 12px 16px; }
+    .titel h1 { font-size: 15px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .titel h1::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #a78bfa; box-shadow: 0 0 12px #a78bfa; }
+    .titel p { font-size: 12px; color: #9a9aa2; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .titel p b { color: #dcddde; }
+    .suche { flex: 1; max-width: 360px; display: flex; align-items: center; padding: 0 12px; height: 44px; margin-left: auto; }
+    .suche input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #fff; font: inherit; font-size: 14px; }
+    .suche input::placeholder { color: #7c7c85; }
+    .suche span { color: #7c7c85; margin-right: 8px; }
+    .knopf { height: 44px; padding: 0 14px; font: inherit; font-size: 13px; font-weight: 600; color: #dcddde; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap; text-decoration: none; }
+    .knopf:hover { color: #fff; border-color: rgba(255,255,255,.2); }
+    .knopf.an { background: rgba(255, 196, 70, .16); border-color: rgba(255, 196, 70, .55); color: #ffd36e; }
+
+    /* Gruppen-Legende */
+    .gruppen { position: fixed; left: 14px; bottom: 14px; width: 270px; max-height: 46vh; display: flex; flex-direction: column; z-index: 5; overflow: hidden; }
+    .gruppen header { padding: 11px 14px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #9a9aa2; display: flex; justify-content: space-between; cursor: pointer; }
+    .gruppen ul { list-style: none; overflow-y: auto; padding: 0 6px 8px; scrollbar-width: thin; }
+    .gruppen li { display: flex; gap: 9px; align-items: center; padding: 6px 8px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+    .gruppen li:hover, .gruppen li.aktiv { background: rgba(255,255,255,.07); }
+    .gruppen li i { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+    .gruppen li span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gruppen li small { color: #7c7c85; font-variant-numeric: tabular-nums; }
+    .gruppen.zu ul { display: none; }
+
+    /* Detail-Panel */
+    .panel { position: fixed; top: 72px; right: 14px; bottom: 14px; width: 380px; z-index: 6; display: flex; flex-direction: column; transform: translateX(calc(100% + 20px)); transition: transform .35s cubic-bezier(.2,.9,.3,1); }
+    .panel.offen { transform: none; }
+    .panel .inhalt { overflow-y: auto; padding: 20px; scrollbar-width: thin; }
+    .panel .zu { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(255,255,255,.06); color: #ccc; font-size: 16px; cursor: pointer; }
+    .gruppe-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.06); cursor: pointer; border: 0; font-family: inherit; color: inherit; }
+    .gruppe-chip i { width: 8px; height: 8px; border-radius: 50%; }
+    .panel .frage { font-size: 21px; line-height: 1.32; font-weight: 650; color: #fff; margin: 14px 0 10px; white-space: pre-line; }
+    .panel .meta { font-size: 13px; color: #9a9aa2; }
+    .panel .meta a { color: #a78bfa; text-decoration: none; font-weight: 600; }
+    .panel h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: #7c7c85; margin: 24px 0 8px; }
+    .nachbar { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: transparent; border: 0; border-left: 2px solid var(--f); padding: 8px 10px; margin-bottom: 6px; border-radius: 0 8px 8px 0; cursor: pointer; }
+    .nachbar:hover { background: rgba(255,255,255,.05); }
+    .nachbar .t { font-size: 14px; line-height: 1.35; color: #e6e6ea; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .nachbar .w { font-size: 11px; color: #8a8a94; margin-top: 4px; }
+    .nachbar .w b { color: #ffd36e; font-weight: 600; }
+    .nachbar .echo { color: #ffd36e; }
+
+    .tipp { position: fixed; z-index: 4; pointer-events: none; max-width: 300px; padding: 9px 12px; font-size: 13px; line-height: 1.35; color: #fff; opacity: 0; transition: opacity .12s; }
+    .erklaerung { position: fixed; z-index: 7; top: 72px; left: 14px; width: min(420px, calc(100vw - 28px)); padding: 18px 20px; font-size: 13px; line-height: 1.55; color: #c4c4cc; display: none; }
+    .erklaerung.offen { display: block; }
+    .erklaerung b { color: #fff; }
+    .erklaerung ol { padding-left: 18px; margin-top: 8px; }
+    .erklaerung li { margin-bottom: 5px; }
+
+    .status { position: fixed; inset: 0; display: grid; place-items: center; color: #9a9aa2; font-size: 14px; z-index: 3; text-align: center; padding: 24px; }
+
+    @media (max-width: 720px) {
+        .kopf { flex-wrap: wrap; }
+        .titel { flex: 1 1 100%; padding: 9px 12px; }
+        .suche { max-width: none; height: 40px; margin-left: 0; }
+        .knopf { height: 40px; padding: 0 11px; }
+        .knopf .lang { display: none; }
+        .gruppen { width: auto; right: 14px; max-height: 38vh; }
+        .panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 62vh; transform: translateY(calc(100% + 20px)); }
+        .panel .frage { font-size: 18px; }
+        .erklaerung { top: 130px; }
+    }
+</style>
+</head>
+<body>
+    <canvas id="netz"></canvas>
+    <div class="status" id="status">Fragen werden analysiert und vernetzt …</div>
+
+    <div class="kopf">
+        <div class="titel glas">
+            <h1>Gedanken-Netz der Aufwachfragen</h1>
+            <p><b id="nFragen">–</b> Fragen · <b id="nKanten">–</b> Verbindungen · <b id="nGruppen">–</b> Gedankenwelten</p>
+        </div>
+        <label class="suche glas"><span>⌕</span><input id="suche" type="search" placeholder="Wort suchen, z. B. Angst" autocomplete="off"></label>
+        <button class="knopf glas" id="echo" title="Verbindungen zwischen Fragen, die mindestens 3 Jahre auseinanderliegen">✦ <span class="lang">Echos durch die Zeit</span><span class="kurz-echo"></span></button>
+        <button class="knopf glas" id="zufall" title="Zufällige Frage">🎲 <span class="lang">Zufall</span></button>
+        <button class="knopf glas" id="wie" title="Wie entsteht das Netz?">?</button>
+        <a class="knopf glas" href="index.html" title="Zur Konzeptübersicht">←</a>
+    </div>
+
+    <div class="erklaerung glas" id="erklaerung">
+        <b>Wie entsteht das Netz – ganz ohne KI-Dienst?</b>
+        <ol>
+            <li>Jede Frage wird in Wörter zerlegt; Füllwörter fliegen raus, Hashtags wie #HomeOffice werden aufgespalten.</li>
+            <li>Wortstämme werden vereinheitlicht („Ängste“ = „Angst“), englische Begriffe auf deutsche gemappt.</li>
+            <li>Substantive und Hashtags zählen mehr; seltene Wörter mehr als häufige (TF-IDF).</li>
+            <li>Jede Frage wird mit den Fragen verbunden, die ihr am ähnlichsten sind.</li>
+            <li>Der Louvain-Algorithmus findet dichte Gruppen – die „Gedankenwelten“ – und benennt sie nach ihren typischsten Wörtern.</li>
+        </ol>
+        <p style="margin-top:8px">Alles läuft beim Laden im Browser, in unter einer Sekunde.</p>
+    </div>
+
+    <aside class="gruppen glas" id="gruppen">
+        <header id="gruppenKopf"><span>Gedankenwelten</span><span id="gruppenPfeil">▾</span></header>
+        <ul id="gruppenListe"></ul>
+    </aside>
+
+    <aside class="panel glas" id="panel" aria-live="polite">
+        <button class="zu" id="panelZu" aria-label="Schließen">×</button>
+        <div class="inhalt">
+            <button class="gruppe-chip" id="pGruppe"></button>
+            <div class="frage" id="pFrage"></div>
+            <div class="meta" id="pMeta"></div>
+            <h3 id="pNachbarnTitel">Verbunden mit</h3>
+            <div id="pNachbarn"></div>
+        </div>
+    </aside>
+
+    <div class="tipp glas" id="tipp"></div>
+
+<script src="daten.js"></script>
+<script src="netz-analyse.js"></script>
+<script>
+(() => {
+    const canvas = document.getElementById('netz');
+    const ctx = canvas.getContext('2d');
+    const tipp = document.getElementById('tipp');
+    const panel = document.getElementById('panel');
+
+    let fragen = [], netz = null, knoten = [], kanten = [];
+    let B = 0, H = 0, dpr = 1;
+    const kamera = { x: 0, y: 0, k: .35 };
+    let alpha = 1;                    // "Temperatur" der Simulation
+    let schwebe = null, auswahl = null, gruppenFokus = null, suchTreffer = null, echoModus = false;
+    let kameraFlug = null;
+
+    // Farben bewusst "gewürfelt", damit benachbarte Gruppen sich gut unterscheiden
+    const farbeGruppe = c => c < 0 ? '#5a5a62' : `hsl(${(c * 97 + c * c * 29 + 260) % 360}, ${68 + (c % 3) * 8}%, ${60 + (c % 2) * 8}%)`;
+
+    // ---------- Simulation (kräftebasiertes Layout wie in Obsidian) ----------
+    function startPositionen() {
+        // Gruppenzentren auf einer Sonnenblumen-Spirale, Knoten verstreut drumherum
+        const zentren = netz.gruppen.map((g, i) => {
+            const r = 230 * Math.sqrt(i + .5), w = i * 2.39996;
+            return { x: Math.cos(w) * r, y: Math.sin(w) * r };
+        });
+        knoten = fragen.map((f, i) => {
+            const c = netz.cluster[i];
+            const z = c >= 0 ? zentren[c] : null;
+            const w = Math.random() * Math.PI * 2;
+            const r = z ? Math.random() * 60 : 900 + Math.random() * 250;
+            return {
+                i, f, c, grad: netz.grad[i],
+                x: (z ? z.x : 0) + Math.cos(w) * r, y: (z ? z.y : 0) + Math.sin(w) * r,
+                ax: z ? z.x : null, ay: z ? z.y : null,
+                vx: 0, vy: 0, fest: false,
+                farbe: farbeGruppe(c), radius: 2.6 + Math.sqrt(netz.grad[i]) * 1.5
+            };
+        });
+        kanten = netz.kanten.map(e => ({ ...e, echo: Math.abs(fragen[e.a].jahr - fragen[e.b].jahr) >= 3 }));
+    }
+
+    function simSchritt() {
+        if (alpha < .005) return;
+        const n = knoten.length;
+        // Abstoßung über ein Raster (nur nahe Nachbarn → schnell genug für 1.500 Knoten)
+        const zelle = 70, raster = new Map();
+        for (const a of knoten) {
+            const key = Math.floor(a.x / zelle) + ',' + Math.floor(a.y / zelle);
+            (raster.get(key) || raster.set(key, []).get(key)).push(a);
+        }
+        for (const a of knoten) {
+            const gx = Math.floor(a.x / zelle), gy = Math.floor(a.y / zelle);
+            for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+                const liste = raster.get((gx + dx) + ',' + (gy + dy));
+                if (!liste) continue;
+                for (const b of liste) {
+                    if (b.i <= a.i) continue;
+                    let x = a.x - b.x, y = a.y - b.y, d2 = x * x + y * y;
+                    if (d2 > zelle * zelle) continue;
+                    if (d2 < 1) { x = Math.random() - .5; y = Math.random() - .5; d2 = 1; }
+                    const kraft = 170 / d2 * alpha;
+                    a.vx += x * kraft; a.vy += y * kraft; b.vx -= x * kraft; b.vy -= y * kraft;
+                }
+            }
+        }
+        // Federn entlang der Kanten
+        for (const e of kanten) {
+            const a = knoten[e.a], b = knoten[e.b];
+            const x = b.x - a.x, y = b.y - a.y, d = Math.sqrt(x * x + y * y) || 1;
+            const kraft = (d - 26) / d * .02 * (.5 + e.w) * alpha;
+            a.vx += x * kraft; a.vy += y * kraft; b.vx -= x * kraft; b.vy -= y * kraft;
+        }
+        // Leichte Schwerkraft zur Mitte, Einzelgänger auf einen äußeren Ring
+        for (const a of knoten) {
+            if (a.ax !== null) {
+                // Zusammenhalt der Gedankenwelt: sanfter Zug zum Gruppenanker
+                a.vx += (a.ax - a.x) * .03 * alpha; a.vy += (a.ay - a.y) * .03 * alpha;
+            } else if (a.grad) { a.vx -= a.x * .002 * alpha; a.vy -= a.y * .002 * alpha; }
+            else {
+                const d = Math.hypot(a.x, a.y) || 1, ziel = 1700;
+                a.vx += a.x / d * (ziel - d) * .01 * alpha; a.vy += a.y / d * (ziel - d) * .01 * alpha;
+            }
+        }
+        for (const a of knoten) {
+            if (a.fest) { a.vx = a.vy = 0; continue; }
+            a.vx *= .6; a.vy *= .6;
+            a.x += Math.max(-30, Math.min(30, a.vx)); a.y += Math.max(-30, Math.min(30, a.vy));
+        }
+        alpha *= .992;
+    }
+
+    // ---------- Darstellung ----------
+    const welt2bild = (x, y) => [(x - kamera.x) * kamera.k + B / 2, (y - kamera.y) * kamera.k + H / 2];
+    const bild2welt = (x, y) => [(x - B / 2) / kamera.k + kamera.x, (y - H / 2) / kamera.k + kamera.y];
+
+    function hervorgehoben() {
+        // Liefert ein Set der betonten Knoten (oder null = alle normal)
+        const fokus = schwebe || auswahl;
+        if (fokus) {
+            const s = new Set([fokus.i]);
+            netz.adj[fokus.i].forEach(([j]) => s.add(j));
+            return s;
+        }
+        if (suchTreffer) return suchTreffer;
+        if (gruppenFokus !== null) return new Set(netz.gruppen[gruppenFokus].mitglieder);
+        return null;
+    }
+
+    function zeichnen() {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, B, H);
+        const hl = hervorgehoben();
+        const k = kamera.k;
+
+        // Kanten
+        ctx.lineWidth = Math.max(.5, Math.min(1.4, k * .9));
+        for (const e of kanten) {
+            const a = knoten[e.a], b = knoten[e.b];
+            let farbe = 'rgba(160,160,175,', al = .13;
+            if (echoModus) { if (e.echo) { farbe = 'rgba(255,200,90,'; al = .55; } else al = .04; }
+            if (hl) {
+                if (hl.has(e.a) && hl.has(e.b) && ((schwebe || auswahl) ? (e.a === (schwebe || auswahl).i || e.b === (schwebe || auswahl).i) : true)) {
+                    al = .85; if (!echoModus || !e.echo) farbe = 'rgba(200,190,255,';
+                } else al *= .25;
+            }
+            const [x1, y1] = welt2bild(a.x, a.y), [x2, y2] = welt2bild(b.x, b.y);
+            if ((x1 < 0 && x2 < 0) || (x1 > B && x2 > B) || (y1 < 0 && y2 < 0) || (y1 > H && y2 > H)) continue;
+            ctx.strokeStyle = farbe + al + ')';
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        }
+
+        // Knoten
+        const rf = Math.max(.6, Math.min(2.2, Math.sqrt(k) * 1.15));
+        for (const a of knoten) {
+            const [x, y] = welt2bild(a.x, a.y);
+            if (x < -20 || x > B + 20 || y < -20 || y > H + 20) continue;
+            const an = !hl || hl.has(a.i);
+            ctx.globalAlpha = an ? 1 : .12;
+            ctx.fillStyle = a.farbe;
+            ctx.beginPath(); ctx.arc(x, y, a.radius * rf * (a === schwebe || a === auswahl ? 1.6 : 1), 0, Math.PI * 2); ctx.fill();
+            if (a === auswahl) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
+        }
+        ctx.globalAlpha = 1;
+
+        // Beschriftungen: Gruppen beim Herauszoomen, Fragen beim Hineinzoomen (wie in Obsidian)
+        const gruppenAlpha = Math.max(0, Math.min(1, (1.1 - k) / .5));
+        if (gruppenAlpha > 0 && !(schwebe || auswahl)) {
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            const belegt = [];
+            netz.gruppen.forEach(g => {
+                let sx = 0, sy = 0;
+                g.mitglieder.forEach(i => { sx += knoten[i].x; sy += knoten[i].y; });
+                const [x, y] = welt2bild(sx / g.groesse, sy / g.groesse);
+                const an = gruppenFokus === null || gruppenFokus === g.id;
+                ctx.font = `700 ${Math.round(11 + Math.sqrt(g.groesse) * .9)}px -apple-system, Segoe UI, sans-serif`;
+                ctx.globalAlpha = gruppenAlpha * (an ? .95 : .25);
+                ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(22,22,24,.85)';
+                const text = g.begriffe.slice(0, 2).map(netz.lesbar).join(' · ');
+                // Kollisionsprüfung: größere Gruppen zuerst, überlappende Labels weglassen
+                const bw = ctx.measureText(text).width / 2 + 4, bh = 10;
+                if (belegt.some(r => Math.abs(r.x - x) < r.w + bw && Math.abs(r.y - y) < r.h + bh)) return;
+                belegt.push({ x, y, w: bw, h: bh });
+                ctx.strokeText(text, x, y); ctx.fillStyle = farbeGruppe(g.id); ctx.fillText(text, x, y);
+            });
+        }
+        const textAlpha = Math.max(0, Math.min(1, (k - 1.1) / .6));
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.font = '500 12px -apple-system, Segoe UI, sans-serif';
+        let beschriftet = 0;
+        for (const a of knoten) {
+            const fokusNah = hl && hl.has(a.i) && (schwebe || auswahl);
+            if (!fokusNah && (textAlpha <= 0 || (hl && !hl.has(a.i)))) continue;
+            const [x, y] = welt2bild(a.x, a.y);
+            if (x < -10 || x > B || y < 0 || y > H) continue;
+            if (beschriftet++ > 160) break;
+            ctx.globalAlpha = fokusNah ? 1 : textAlpha * .85;
+            const t = a.f.text.replace(/\s+/g, ' ');
+            const kurz = t.length > 46 ? t.slice(0, 44) + '…' : t;
+            ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(22,22,24,.9)';
+            ctx.strokeText(kurz, x + a.radius * rf + 5, y);
+            ctx.fillStyle = fokusNah ? '#fff' : '#b9b9c2';
+            ctx.fillText(kurz, x + a.radius * rf + 5, y);
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    function schleife(jetzt) {
+        simSchritt();
+        if (alpha > .3) simSchritt();
+        if (kameraFlug) {
+            const p = Math.min(1, (jetzt - kameraFlug.start) / kameraFlug.dauer);
+            const e = 1 - Math.pow(1 - p, 3);
+            kamera.x = kameraFlug.von.x + (kameraFlug.nach.x - kameraFlug.von.x) * e;
+            kamera.y = kameraFlug.von.y + (kameraFlug.nach.y - kameraFlug.von.y) * e;
+            kamera.k = kameraFlug.von.k * Math.pow(kameraFlug.nach.k / kameraFlug.von.k, e);
+            if (p >= 1) kameraFlug = null;
+        }
+        zeichnen();
+        requestAnimationFrame(schleife);
+    }
+
+    function fliegeZu(x, y, k) {
+        kameraFlug = { start: performance.now(), dauer: AWF.wenigBewegung ? 1 : 750, von: { ...kamera }, nach: { x, y, k } };
+    }
+
+    function alles() {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        knoten.forEach(a => { if (!a.grad) return; minX = Math.min(minX, a.x); maxX = Math.max(maxX, a.x); minY = Math.min(minY, a.y); maxY = Math.max(maxY, a.y); });
+        const k = Math.min(B / (maxX - minX + 120), H / (maxY - minY + 160));
+        return { x: (minX + maxX) / 2, y: (minY + maxY) / 2, k: Math.max(.15, Math.min(1, k)) };
+    }
+
+    // ---------- Panel ----------
+    function auswaehlen(a, fliegen = true) {
+        auswahl = a;
+        if (!a) { panel.classList.remove('offen'); return; }
+        const f = a.f;
+        const chip = document.getElementById('pGruppe');
+        chip.textContent = '';
+        const dot = document.createElement('i'); dot.style.background = a.farbe; chip.appendChild(dot);
+        chip.append(a.c >= 0 ? netz.gruppen[a.c].name : 'Einzelgänger');
+        chip.onclick = () => { if (a.c >= 0) gruppeWaehlen(a.c); };
+        document.getElementById('pFrage').textContent = f.text;
+        const meta = document.getElementById('pMeta'); meta.textContent = f.datum;
+        if (f.thread) {
+            meta.append(' · ');
+            const l = document.createElement('a'); l.href = f.thread.url; l.target = '_blank'; l.rel = 'noopener';
+            l.textContent = `Diskussion auf ${f.thread.label} ↗`; meta.appendChild(l);
+        }
+        const liste = document.getElementById('pNachbarn'); liste.textContent = '';
+        const nb = netz.adj[a.i].slice().sort((x, y) => y[1] - x[1]);
+        document.getElementById('pNachbarnTitel').textContent = nb.length ? `Verbunden mit ${nb.length} Fragen` : 'Keine verwandte Frage gefunden – ein echter Einzelgänger.';
+        nb.forEach(([j, w, e]) => {
+            const b = knoten[j];
+            const el = document.createElement('button'); el.className = 'nachbar'; el.style.setProperty('--f', b.farbe);
+            const t = document.createElement('div'); t.className = 't'; t.textContent = b.f.text;
+            const info = document.createElement('div'); info.className = 'w';
+            info.append(b.f.datum + ' · über ');
+            const bb = document.createElement('b'); bb.textContent = e.begriffe.map(netz.lesbar).join(', '); info.appendChild(bb);
+            if (e.echo) { const s = document.createElement('span'); s.className = 'echo'; s.textContent = ` · ✦ Echo über ${Math.abs(b.f.jahr - f.jahr)} Jahre`; info.appendChild(s); }
+            el.append(t, info);
+            el.addEventListener('click', () => auswaehlen(b));
+            liste.appendChild(el);
+        });
+        panel.classList.add('offen');
+        panel.querySelector('.inhalt').scrollTop = 0;
+        if (fliegen) {
+            const mobil = B < 720;
+            const k = Math.max(kamera.k, 1.6);
+            // Knoten so platzieren, dass das Panel ihn nicht verdeckt
+            fliegeZu(a.x + (mobil ? 0 : 190 / k), a.y + (mobil ? H * .22 / k : 0), k);
+        }
+    }
+
+    function gruppeWaehlen(c) {
+        gruppenFokus = gruppenFokus === c ? null : c;
+        document.querySelectorAll('#gruppenListe li').forEach(li => li.classList.toggle('aktiv', +li.dataset.c === gruppenFokus));
+        auswaehlen(null);
+        if (gruppenFokus === null) { const z = alles(); fliegeZu(z.x, z.y, z.k); return; }
+        const g = netz.gruppen[c];
+        let sx = 0, sy = 0, r = 0;
+        g.mitglieder.forEach(i => { sx += knoten[i].x; sy += knoten[i].y; });
+        sx /= g.groesse; sy /= g.groesse;
+        g.mitglieder.forEach(i => r = Math.max(r, Math.hypot(knoten[i].x - sx, knoten[i].y - sy)));
+        fliegeZu(sx, sy, Math.max(.5, Math.min(2.2, Math.min(B, H) / (2.4 * r + 80))));
+    }
+
+    function gruppenListeBauen() {
+        const ul = document.getElementById('gruppenListe');
+        netz.gruppen.forEach(g => {
+            const li = document.createElement('li'); li.dataset.c = g.id;
+            const i = document.createElement('i'); i.style.background = farbeGruppe(g.id);
+            const s = document.createElement('span'); s.textContent = g.name;
+            const sm = document.createElement('small'); sm.textContent = g.groesse;
+            li.append(i, s, sm);
+            li.addEventListener('click', () => gruppeWaehlen(g.id));
+            ul.appendChild(li);
+        });
+        const einzel = knoten.filter(a => a.c < 0).length;
+        const li = document.createElement('li');
+        const i = document.createElement('i'); i.style.background = farbeGruppe(-1);
+        const s = document.createElement('span'); s.textContent = 'Einzelgänger (äußerer Ring)';
+        const sm = document.createElement('small'); sm.textContent = einzel;
+        li.append(i, s, sm); li.style.cursor = 'default';
+        ul.appendChild(li);
+        if (B < 720) document.getElementById('gruppen').classList.add('zu');
+    }
+
+    // ---------- Eingabe: Zoomen, Verschieben, Ziehen, Antippen ----------
+    function knotenBei(px, py) {
+        const [x, y] = bild2welt(px, py);
+        const tol = (B < 720 ? 16 : 9) / kamera.k;
+        let best = null, bd = Infinity;
+        for (const a of knoten) {
+            const d = Math.hypot(a.x - x, a.y - y) - a.radius;
+            if (d < tol && d < bd) { bd = d; best = a; }
+        }
+        return best;
+    }
+
+    const zeiger = new Map();
+    let zug = null, pinch = null;
+    canvas.addEventListener('pointerdown', e => {
+        canvas.setPointerCapture(e.pointerId);
+        zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        kameraFlug = null;
+        if (zeiger.size === 2) {
+            const [p1, p2] = [...zeiger.values()];
+            pinch = { d: Math.hypot(p1.x - p2.x, p1.y - p2.y), k: kamera.k };
+            zug = null; return;
+        }
+        const a = knotenBei(e.clientX, e.clientY);
+        zug = { x: e.clientX, y: e.clientY, kx: kamera.x, ky: kamera.y, knoten: a, bewegt: false };
+        canvas.classList.add('ziehen');
+    });
+    canvas.addEventListener('pointermove', e => {
+        if (zeiger.has(e.pointerId)) zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pinch && zeiger.size === 2) {
+            const [p1, p2] = [...zeiger.values()];
+            kamera.k = Math.max(.1, Math.min(6, pinch.k * Math.hypot(p1.x - p2.x, p1.y - p2.y) / pinch.d));
+            return;
+        }
+        if (zug) {
+            const dx = e.clientX - zug.x, dy = e.clientY - zug.y;
+            if (Math.hypot(dx, dy) > 4) zug.bewegt = true;
+            if (!zug.bewegt) return;
+            if (zug.knoten) {
+                // Knoten ziehen – das Netz folgt elastisch
+                const [x, y] = bild2welt(e.clientX, e.clientY);
+                zug.knoten.x = x; zug.knoten.y = y; zug.knoten.fest = true;
+                alpha = Math.max(alpha, .25);
+            } else {
+                kamera.x = zug.kx - dx / kamera.k; kamera.y = zug.ky - dy / kamera.k;
+            }
+            return;
+        }
+        if (e.pointerType === 'mouse') {
+            const a = knotenBei(e.clientX, e.clientY);
+            schwebe = a;
+            canvas.classList.toggle('zeiger', !!a);
+            if (a) {
+                tipp.textContent = a.f.text;
+                tipp.style.opacity = 1;
+                tipp.style.left = Math.min(e.clientX + 16, B - 316) + 'px';
+                tipp.style.top = Math.min(e.clientY + 16, H - 120) + 'px';
+            } else tipp.style.opacity = 0;
+        }
+    });
+    const loslassen = e => {
+        zeiger.delete(e.pointerId);
+        if (zeiger.size < 2) pinch = null;
+        canvas.classList.remove('ziehen');
+        if (zug && !zug.bewegt) {
+            const a = zug.knoten;
+            if (a) auswaehlen(a);
+            else { auswaehlen(null); }
+        }
+        if (zug && zug.knoten) zug.knoten.fest = false;
+        zug = null;
+    };
+    canvas.addEventListener('pointerup', loslassen);
+    canvas.addEventListener('pointercancel', loslassen);
+    canvas.addEventListener('pointerleave', () => { schwebe = null; tipp.style.opacity = 0; });
+    canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        kameraFlug = null;
+        const [wx, wy] = bild2welt(e.clientX, e.clientY);
+        kamera.k = Math.max(.1, Math.min(6, kamera.k * Math.exp(-e.deltaY * .0015)));
+        // Zoom zum Mauszeiger hin
+        kamera.x = wx - (e.clientX - B / 2) / kamera.k;
+        kamera.y = wy - (e.clientY - H / 2) / kamera.k;
+    }, { passive: false });
+    canvas.addEventListener('dblclick', e => {
+        const [wx, wy] = bild2welt(e.clientX, e.clientY);
+        fliegeZu(wx, wy, Math.min(6, kamera.k * 2));
+    });
+
+    document.getElementById('panelZu').addEventListener('click', () => auswaehlen(null));
+    document.getElementById('gruppenKopf').addEventListener('click', () => {
+        const g = document.getElementById('gruppen'); g.classList.toggle('zu');
+        document.getElementById('gruppenPfeil').textContent = g.classList.contains('zu') ? '▸' : '▾';
+    });
+    document.getElementById('wie').addEventListener('click', () => document.getElementById('erklaerung').classList.toggle('offen'));
+    document.getElementById('zufall').addEventListener('click', () => auswaehlen(AWF.zufall(knoten.filter(a => a.grad))));
+    document.getElementById('echo').addEventListener('click', e => {
+        echoModus = !echoModus;
+        e.currentTarget.classList.toggle('an', echoModus);
+        if (echoModus) { auswaehlen(null); const z = alles(); fliegeZu(z.x, z.y, z.k); }
+    });
+    let suchTimer;
+    document.getElementById('suche').addEventListener('input', e => {
+        clearTimeout(suchTimer);
+        suchTimer = setTimeout(() => {
+            const q = e.target.value.trim().toLowerCase();
+            suchTreffer = q.length >= 2 ? new Set(knoten.filter(a => a.f.text.toLowerCase().includes(q)).map(a => a.i)) : null;
+            if (suchTreffer) auswaehlen(null);
+        }, 200);
+    });
+    document.getElementById('suche').addEventListener('keydown', e => {
+        if (e.key === 'Enter' && suchTreffer && suchTreffer.size) auswaehlen(knoten[AWF.zufall([...suchTreffer])]);
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { auswaehlen(null); gruppenFokus = null; } });
+
+    function groesse() {
+        dpr = Math.min(devicePixelRatio || 1, 2);
+        B = innerWidth; H = innerHeight;
+        canvas.width = B * dpr; canvas.height = H * dpr;
+    }
+    addEventListener('resize', groesse);
+
+    AWF.laden().then(daten => {
+        fragen = daten;
+        netz = NetzAnalyse.analysieren(fragen);
+        groesse();
+        startPositionen();
+        document.getElementById('status').remove();
+        AWF.hochzaehlen(document.getElementById('nFragen'), fragen.length);
+        AWF.hochzaehlen(document.getElementById('nKanten'), kanten.length);
+        document.getElementById('nGruppen').textContent = netz.gruppen.length;
+        document.getElementById('echo').title += ` (${kanten.filter(e => e.echo).length} Echos)`;
+        gruppenListeBauen();
+        // Layout vorrechnen, dann mit sanftem "Einschwingen" starten
+        for (let i = 0; i < 160; i++) simSchritt();
+        const z = alles(); kamera.x = z.x; kamera.y = z.y; kamera.k = z.k * .7;
+        fliegeZu(z.x, z.y, z.k);
+        requestAnimationFrame(schleife);
+    }).catch(err => {
+        console.error(err);
+        document.getElementById('status').textContent = 'Die Aufwachfragen konnten gerade nicht geladen werden. Bitte später noch einmal versuchen.';
+    });
+})();
+</script>
+</body>
+</html>
