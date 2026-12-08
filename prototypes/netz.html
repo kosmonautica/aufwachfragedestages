@@ -141,11 +141,11 @@
     <div class="erklaerung glas" id="erklaerung">
         <b>Wie entsteht das Netz – ganz ohne KI-Dienst?</b>
         <ol>
-            <li>Jede Frage wird in Wörter zerlegt; Füllwörter fliegen raus, Hashtags wie #HomeOffice werden aufgespalten.</li>
-            <li>Wortstämme werden vereinheitlicht („Ängste“ = „Angst“), englische Begriffe auf deutsche gemappt.</li>
-            <li>Substantive und Hashtags zählen mehr; seltene Wörter mehr als häufige (TF-IDF).</li>
-            <li>Jede Frage wird mit den Fragen verbunden, die ihr am ähnlichsten sind.</li>
-            <li>Der Louvain-Algorithmus findet dichte Gruppen – die „Gedankenwelten“ – und benennt sie nach ihren typischsten Wörtern.</li>
+            <li>Eine Begriffs-Datenbank bündelt rund 120 Konzepte – je Konzept alle Wörter, die dasselbe meinen („Chef“, „Führungskraft“, „Leader“ → Führung; deutsch, englisch, Hashtags).</li>
+            <li>Konzepte sind miteinander verwandt: Angst ↔ Mut ↔ Komfortzone, Fehler ↔ Lernen ↔ Scheitern …</li>
+            <li>Zwei Fragen verbinden sich nur über ein gemeinsames oder verwandtes Konzept; seltene Konzepte wiegen mehr als häufige.</li>
+            <li>Jede Verbindung sagt, warum sie besteht („über Angst ↔ Mut“).</li>
+            <li>Der Louvain-Algorithmus findet dichte Gruppen – die „Gedankenwelten“ – und benennt sie nach ihren prägendsten Konzepten.</li>
         </ol>
         <p style="margin-top:8px">In der Übersicht sind nur Verbindungen innerhalb einer Gedankenwelt zu sehen; alle Verbindungen einer Frage erscheinen beim Darüberfahren und in der Fokus-Ansicht.</p>
     </div>
@@ -173,6 +173,7 @@
 
 <script src="daten.js"></script>
 <script src="kategorien.js"></script>
+<script src="netz-konzepte.js"></script>
 <script src="netz-analyse.js"></script>
 <script>
 (() => {
