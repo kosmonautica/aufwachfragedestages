@@ -14,92 +14,92 @@
  */
 const KAT = (() => {
     const KATEGORIEN = [
-        { id: 'fuehrung', name: 'Führung', gruppen: [
-            ['führ', 'leader', 'leadership', 'lead!', 'leading', 'chef', 'boss', 'vorgesetzt', 'manager', 'management', 'managen', 'hierarch', 'micromanag', 'mikromanag'],
+        { id: 'fuehrung', name: 'Leadership & Chef*innen', gruppen: [
+            ['führ', 'leader', 'leadership', 'lead!', 'leading', 'servantlead', 'servant lead', 'chef', 'boss', 'vorgesetzt', 'manager', 'management', 'managen', 'hierarch', 'micromanag', 'mikromanag'],
         ] },
-        { id: 'team', name: 'Team & Zusammenarbeit', gruppen: [
+        { id: 'team', name: 'Team & Kolleg*innen', gruppen: [
             ['team', 'kolleg', 'colleague', 'zusammenarbeit', 'zusammen arbeit', 'collaborat', 'mitarbeit', 'employee'],
         ] },
-        { id: 'agil', name: 'Agilität', gruppen: [
+        { id: 'agil', name: '#Agile & Scrum', gruppen: [
             ['agil', 'scrum', 'kanban', 'sprint', 'retro', 'retrospektiv', 'daily', 'okr', 'productowner', 'product owner', 'safe!', 'lean!', 'kaizen', 'coach', 'liberatingstructures', 'openspace', 'open space', 'barcamp'],
         ] },
-        { id: 'arbeitsalltag', name: 'Meetings & Homeoffice', gruppen: [
+        { id: 'arbeitsalltag', name: 'Meetings & #RemoteWork', gruppen: [
             ['meeting', 'besprechung', 'konferenz', 'workshop', 'termin', 'kalender', 'calendar', 'session'],
             ['homeoffice', 'home office', 'remote', 'hybrid', 'präsenz', 'videocall', 'videokonferenz', 'zoom!', 'büro', 'office'],
             ['e-mail', 'email', 'mail!', 'mails!', 'slack', 'chat!'],
         ] },
-        { id: 'karriere', name: 'Job & Karriere', gruppen: [
+        { id: 'karriere', name: 'Job & Berufsleben', gruppen: [
             ['karriere', 'career', 'beruf', 'job', 'bewerb', 'gehalt', 'salary', 'arbeitgeber', 'employer', 'kündig', 'titel', 'title!', 'promotion', 'befördert', 'beförder'],
         ] },
-        { id: 'organisation', name: 'Unternehmen & Kultur', gruppen: [
+        { id: 'organisation', name: '#Firmenkultur & #NewWork', gruppen: [
             ['unternehm', 'firma', 'firmen', 'company', 'companies', 'organisation', 'organization', 'konzern', 'startup', 'corporate'],
-            ['kultur', 'culture', 'newwork', 'new work', 'strategie', 'strategy', 'transformation', 'bürokrat', 'bureaucra', 'prozess', 'process'],
+            ['kultur', 'culture', 'newwork', 'new work', 'culturehacking', 'betriebsrat', 'regeln', 'policy', 'silo', 'strategie', 'strategy', 'transformation', 'bürokrat', 'bureaucra', 'prozess', 'process'],
         ] },
-        { id: 'lernen', name: 'Lernen & Wissen', gruppen: [
-            ['lern', 'learn', 'wissen', 'knowledge', 'weiterbild', 'schule', 'studi', 'universit', 'ausbildung', 'training', 'mentor', 'lehrer', 'teacher'],
+        { id: 'lernen', name: 'Lernen & #Mentor', gruppen: [
+            ['lern', 'learn', 'workingoutloud', 'wol!', 'wissen', 'knowledge', 'weiterbild', 'schule', 'studi', 'universit', 'ausbildung', 'training', 'mentor', 'lehrer', 'teacher'],
         ] },
-        { id: 'buecher', name: 'Bücher, Podcasts & Medien', gruppen: [
+        { id: 'buecher', name: '#Nervennahrung: Bücher & Podcasts', gruppen: [
             ['buch', 'bücher', 'book', 'lese', 'lies', 'gelesen', 'read', 'roman', 'autor'],
-            ['podcast', 'film', 'serie', 'movie', 'song', 'musik', 'music', 'lied', 'zitat', 'quote', 'talk!', 'talks!', 'vortrag', 'netflix', 'youtube'],
+            ['podcast', 'ted!', 'ted-talk', 'tedtalk', 'nervennahrung', 'storytelling', 'storycubes', 'film', 'serie', 'movie', 'song', 'musik', 'music', 'lied', 'zitat', 'quote', 'talk!', 'talks!', 'vortrag', 'netflix', 'youtube'],
         ] },
-        { id: 'fehler', name: 'Fehler & Scheitern', gruppen: [
-            ['fehler', 'scheiter', 'versag', 'mistake', 'fail', 'misserfolg', 'falsch', 'wrong', 'schiefgeh', 'schief gegangen', 'vermassel', 'bereu', 'regret'],
+        { id: 'fehler', name: 'Fehler & #Scheitern', gruppen: [
+            ['fehler', 'scheiter', 'irrtum', 'irrtümer', 'lektion', 'lesson', 'fuckup', 'fuck-up', 'kulturschulden', 'technischeschulden', 'cargocult', 'cargo cult', 'versag', 'mistake', 'fail', 'misserfolg', 'falsch', 'wrong', 'schiefgeh', 'schief gegangen', 'vermassel', 'bereu', 'regret'],
         ] },
-        { id: 'mut', name: 'Mut & Angst', gruppen: [
+        { id: 'mut', name: '#Mut, #Angst & #Komfortzone', gruppen: [
             ['mut!', 'mutig', 'courage', 'brave', 'wag', 'trau!', 'traust', 'getraut', 'herangetraut', 'komfortzone', 'comfortzone', 'comfort zone', 'risiko', 'risk'],
             ['angst', 'ängst', 'fear', 'afraid', 'furcht', 'fürcht', 'sorge', 'sorgen', 'wovor', 'unsicher', 'panik', 'scared'],
         ] },
-        { id: 'glueck', name: 'Glück & Freude', gruppen: [
-            ['glück', 'happy', 'happiness', 'freude', 'freu', 'spaß', 'spass', 'fun!', 'froh', 'lach', 'laugh', 'genieß', 'genies', 'enjoy', 'begeister', 'enthusias', 'dankbar', 'grateful', 'gratitude'],
+        { id: 'glueck', name: 'Glück, Freude & Dankbarkeit', gruppen: [
+            ['glück', 'hoffnung', 'hoffen', 'zufrieden', 'happy', 'happiness', 'freude', 'freu', 'spaß', 'spass', 'fun!', 'froh', 'lach', 'laugh', 'genieß', 'genies', 'enjoy', 'begeister', 'enthusias', 'dankbar', 'grateful', 'gratitude'],
         ] },
-        { id: 'gefuehle', name: 'Gefühle', gruppen: [
+        { id: 'gefuehle', name: 'Gefühlslage', gruppen: [
             ['gefühl', 'fühl', 'emotion', 'feel', 'stimmung', 'mood', 'laune'],
             ['wut', 'wütend', 'ärger', 'ärgert', 'angry', 'traurig', 'trauer', 'sad!', 'hass', 'hate', 'neid', 'stolz', 'proud', 'scham', 'schäm', 'peinlich', 'einsam', 'lonely', 'enttäusch', 'frust', 'verletz', 'sarkasmus'],
         ] },
-        { id: 'werte', name: 'Werte & Haltung', gruppen: [
+        { id: 'werte', name: '#Demut, #Respekt & #Vergebung', gruppen: [
             ['wert!', 'werte!', 'werten!', 'value', 'haltung', 'prinzip', 'principle', 'moral', 'ethi', 'gewissen'],
-            ['demut', 'demüt', 'humble', 'humility', 'respekt', 'respect', 'vertrau', 'trust', 'ehrlich', 'honest', 'integrität', 'integrity', 'fair', 'toleran', 'vergeb', 'verzeih', 'forgiv'],
+            ['demut', 'demüt', 'bescheiden', 'anstand', 'höflich', 'empathi', 'wertschätz', 'gerechtigkeit', 'humble', 'humility', 'respekt', 'respect', 'vertrau', 'trust', 'ehrlich', 'honest', 'integrität', 'integrity', 'fair', 'toleran', 'vergeb', 'verzeih', 'forgiv'],
         ] },
-        { id: 'sinn', name: 'Sinn & Lebensziele', gruppen: [
+        { id: 'sinn', name: 'Das große Wofür', gruppen: [
             ['sinn!', 'sinnvoll', 'sinnhaft', 'purpose', 'meaning', 'berufung', 'calling', 'lebensziel', 'lebenswerk', 'vermächtnis', 'legacy', 'wofür', 'wozu', 'erfüll'],
             ['erfolg', 'success', 'ziel', 'goal', 'traum', 'träum', 'dream', 'wunsch', 'wünsch', 'wish', 'ambition'],
         ] },
-        { id: 'beziehungen', name: 'Familie & Freunde', gruppen: [
+        { id: 'beziehungen', name: 'Familie & Freund*innen', gruppen: [
             ['freund', 'friend', 'freundschaft', 'friendship'],
             ['familie', 'family', 'eltern', 'parent', 'mutter', 'vater', 'mother', 'father', 'mama', 'papa', 'kind', 'kinder', 'child', 'kids', 'tochter', 'sohn', 'geschwister', 'oma!', 'opa!', 'großeltern'],
             ['partner', 'liebe', 'lieb!', 'love', 'beziehung', 'relationship', 'ehe!', 'heirat', 'verliebt'],
         ] },
-        { id: 'kommunikation', name: 'Kommunikation & Feedback', gruppen: [
+        { id: 'kommunikation', name: '#Feedback & Gespräche', gruppen: [
             ['feedback', 'kritik', 'critic', 'lob!', 'loben', 'gelobt', 'praise', 'kompliment', 'compliment'],
             ['kommunik', 'communicat', 'gespräch', 'conversation', 'zuhör', 'listen', 'dialog', 'diskussion', 'discuss', 'small talk', 'smalltalk', 'präsentation', 'presentation', 'sprache', 'language'],
             ['konflikt', 'conflict', 'streit', 'argument', 'meinung', 'opinion', 'widerspr', 'nein sag'],
         ] },
-        { id: 'gewohnheiten', name: 'Alltag & Gewohnheiten', gruppen: [
-            ['gewohnheit', 'habit', 'routine', 'ritual', 'alltag', 'morgen!', 'morgens', 'morning', 'abend', 'wochenende', 'weekend', 'feierabend'],
+        { id: 'gewohnheiten', name: 'Rituale, Routinen & #Flow', gruppen: [
+            ['gewohnheit', 'habit', 'routine', 'ritual', 'puffer', 'neujahrsvorsatz', 'vorsatz', 'vorsätze', 'sabbatical', 'alltag', 'morgen!', 'morgens', 'morning', 'abend', 'wochenende', 'weekend', 'feierabend'],
             ['zeit!', 'time!', 'pause', 'break!', 'urlaub', 'vacation', 'holiday', 'ferien', 'produktiv', 'productiv', 'prokrastin', 'procrastin', 'aufschieb', 'to-do', 'todo', 'fokus', 'focus', 'flow!'],
         ] },
-        { id: 'gesundheit', name: 'Gesundheit & Energie', gruppen: [
+        { id: 'gesundheit', name: 'Akku & Energievampire', gruppen: [
             ['gesund', 'health', 'krank', 'sick', 'sport', 'joggen', 'fitness', 'schlaf', 'sleep', 'müde', 'tired'],
             ['stress', 'burnout', 'burn-out', 'erschöpf', 'energie', 'energy', 'energievampir', 'entspann', 'relax', 'meditat', 'achtsam', 'mindful', 'resilien'],
             ['kaffee', 'coffee', 'tee!', 'essen', 'food', 'frühstück', 'breakfast', 'kochen', 'cook'],
         ] },
-        { id: 'zukunft', name: 'Zukunft & Veränderung', gruppen: [
+        { id: 'zukunft', name: 'Wandel & #Innovation', gruppen: [
             ['zukunft', 'zukünft', 'future', 'morgen von', 'in zehn jahren', 'in 10 jahren', 'vision', 'utopi'],
             ['veränder', 'change', 'wandel', 'neuanfang', 'neu anfang', 'innovation', 'innovat', 'disrupt', 'experiment'],
         ] },
-        { id: 'technik', name: 'Technik & Digitales', gruppen: [
+        { id: 'technik', name: '#SocialMedia & #Dreckstools', gruppen: [
             ['digital', 'technik', 'technolog', 'tech!', 'software', 'computer', 'internet', 'online', 'app!', 'apps!', 'smartphone', 'handy', 'ki!', 'künstliche intelligenz', 'ai!', 'chatgpt', 'roboter', 'robot', 'automatis', 'algorithm', 'daten', 'data'],
-            ['social media', 'socialmedia', 'twitter', 'linkedin', 'instagram', 'facebook', 'tiktok', 'mastodon', 'blog'],
+            ['social media', 'socialmedia', 'dreckstool', 'tool!', 'tools!', 'screenshot', 'wikipedia', 'twitter', 'linkedin', 'instagram', 'facebook', 'tiktok', 'mastodon', 'blog'],
         ] },
-        { id: 'gesellschaft', name: 'Gesellschaft & Welt', gruppen: [
+        { id: 'gesellschaft', name: 'Weltgeschehen & #Corona', gruppen: [
             ['gesellschaft', 'society', 'politik', 'politi', 'demokrat', 'democra', 'wahl!', 'wahlen', 'election', 'deutschland', 'germany', 'europa', 'trump', 'welt!', 'world'],
-            ['corona', 'covid', 'pandemi', 'lockdown', 'krise', 'crisis', 'krieg', 'klima', 'climate', 'umwelt', 'nachhaltig', 'sustainab'],
+            ['corona', 'covid', 'pandemi', 'lockdown', 'socialdistancing', 'brexit', 'frieden', 'heimat', 'krise', 'crisis', 'krieg', 'klima', 'climate', 'umwelt', 'nachhaltig', 'sustainab'],
         ] },
-        { id: 'gedankenspiele', name: 'Gedankenspiele', gruppen: [
+        { id: 'gedankenspiele', name: 'Was wäre, wenn …?', gruppen: [
             ['superkraft', 'superpower', 'superheld', 'superhero', 'zauber', 'magic', 'magisch', 'fee!', 'zeitmaschine', 'time machine', 'zeitreise', 'insel', 'island', 'lotto', 'millionär', 'million'],
             ['stell dir vor', 'imagine', 'angenommen', 'gesetzt den fall', 'was wäre', 'what if', 'hättest du', 'wärst du', 'if you could'],
         ] },
-        { id: 'erinnerung', name: 'Erinnerungen & Kindheit', gruppen: [
+        { id: 'erinnerung', name: 'Damals & Kindheit', gruppen: [
             ['erinner', 'remember', 'memory', 'memories', 'kindheit', 'childhood', 'jugend', 'früher', 'damals', 'jünger', 'younger', 'nostalg', 'vergangen', 'erstes mal', 'ersten mal', 'first time'],
         ] },
     ];

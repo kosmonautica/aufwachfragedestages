@@ -49,6 +49,7 @@
         opacity: 0; will-change: transform, opacity; cursor: pointer;
         white-space: pre-line;
     }
+    .blitz.kompakt { max-width: min(250px, 62vw); padding: 10px 12px 11px; font-size: 14px; border-radius: 13px; }
     .blitz .datum, .karte .datum {
         display: inline-flex; align-items: center; gap: 6px;
         font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
@@ -91,7 +92,42 @@
     }
     .zoomknopf.sichtbar { opacity: 1; pointer-events: auto; }
     #himmel.ziehen { cursor: grabbing; }
-    .hinweis { position: fixed; right: clamp(16px, 3vw, 32px); bottom: 70px; z-index: 3; font-size: 12px; color: rgba(255,255,255,.45); pointer-events: none; }
+    .hinweis { position: fixed; right: clamp(16px, 3vw, 32px); bottom: 70px; z-index: 3; font-size: 12px; color: rgba(255,255,255,.55); pointer-events: none; }
+
+    /* Zoom-Hinweis (verschwindet nach dem ersten Zoomen) */
+    .zoomtipp {
+        position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 6; pointer-events: none;
+        display: flex; align-items: center; gap: 10px; padding: 9px 16px 9px 12px; border-radius: 999px;
+        background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        font-size: 14px; color: #fff; transition: opacity .6s, transform .6s; white-space: nowrap;
+    }
+    .zoomtipp.weg { opacity: 0; transform: translate(-50%, -10px); }
+    .zoomtipp .maus { width: 16px; height: 24px; border: 2px solid #fff; border-radius: 9px; position: relative; flex: 0 0 auto; }
+    .zoomtipp .maus::after { content: ''; position: absolute; left: 50%; top: 4px; width: 2px; height: 5px; margin-left: -1px; border-radius: 2px; background: #7ef9ff; animation: rad 1.4s ease-in-out infinite; }
+    @keyframes rad { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(6px); opacity: 0; } 100% { opacity: 0; } }
+    .zoomtipp .touch { display: none; }
+
+    /* Kategorien links */
+    .kategorien {
+        position: fixed; z-index: 5; left: clamp(12px, 3vw, 36px); top: var(--kat-top, 230px); bottom: 74px; width: 236px;
+        display: flex; flex-direction: column; gap: 3px; overflow-y: auto; scrollbar-width: none; padding: 8px 6px;
+        border-radius: 16px; background: rgba(7,7,24,.38); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+        -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+                mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+    }
+    .kategorien::-webkit-scrollbar { display: none; }
+    .kategorien .titel { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.45); margin: 0 0 4px 8px; }
+    .kategorien button {
+        flex: 0 0 auto; font: inherit; font-size: 13px; color: rgba(255,255,255,.78); cursor: pointer; text-align: left;
+        padding: 4px 10px 4px 8px; border-radius: 9px; border: 1px solid transparent; background: transparent; line-height: 1.2;
+        display: flex; align-items: center; gap: 8px; transition: background .15s, color .15s;
+    }
+    .kategorien button i { width: 7px; height: 7px; border-radius: 50%; background: var(--k); box-shadow: 0 0 8px var(--k); flex: 0 0 auto; }
+    .kategorien button span { flex: 1; }
+    .kategorien button small { opacity: .45; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .kategorien button:hover { background: rgba(255,255,255,.07); color: #fff; }
+    .kategorien button.aktiv { background: rgba(255,255,255,.92); color: #12103a; }
+    .kategorien button.aktiv small { opacity: .7; }
 
     /* Detailkarte */
     .schleier { position: fixed; inset: 0; z-index: 9; background: rgba(5,5,20,.45); opacity: 0; pointer-events: none; transition: opacity .3s; }
@@ -115,12 +151,26 @@
     .karte button.primaer { background: linear-gradient(100deg, #7ef9ff, #a78bfa 50%, #ff5fb8); color: #12103a; border: 0; }
     .karte .schliessen { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; padding: 0; border-radius: 50%; font-size: 18px; line-height: 1; }
     .karte .nachbarn { margin-top: 18px; font-size: 12px; color: rgba(255,255,255,.5); }
+    .karte .kats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .karte .kats span { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--k); color: #fff; }
 
     .status { position: fixed; inset: 0; display: grid; place-items: center; z-index: 8; font-size: 15px; color: rgba(255,255,255,.7); text-align: center; padding: 24px; }
 
-    @media (max-width: 640px) {
+    @media (max-width: 900px) {
         .hinweis { display: none; }
         .unterzeile { max-width: 260px; }
+        .zoomtipp { top: auto; bottom: 122px; font-size: 13px; }
+        .zoomtipp .maus { display: none; }
+        .zoomtipp .touch { display: inline; }
+        .zoomtipp .desk { display: none; }
+        .kategorien {
+            top: auto; bottom: calc(58px + env(safe-area-inset-bottom)); left: 0; right: 0; width: auto; flex-direction: row; gap: 6px;
+            overflow-x: auto; overflow-y: hidden; padding: 0 12px; -webkit-mask-image: none; mask-image: none;
+        }
+        .kategorien .titel { display: none; }
+        .zoomknopf { top: auto; bottom: 100px; }
+        .kategorien button { border: 1px solid rgba(255,255,255,.14); background: rgba(18,16,52,.6); border-radius: 999px; white-space: nowrap; font-size: 12px; padding: 5px 10px 5px 8px; }
+        .karte .kats { display: none; }
     }
 </style>
 </head>
@@ -134,6 +184,8 @@
     </div>
     <a class="zurueck" href="index.html">← Konzepte</a>
     <div class="hinweis">Mausrad: zoomen · Ziehen: verschieben · Klick: Frage öffnen</div>
+    <div class="zoomtipp" id="zoomtipp"><span class="maus"></span><span class="desk">Mit dem <b>Mausrad</b> in den Kosmos hineinzoomen – je näher, desto mehr Fragen</span><span class="touch">Mit <b>zwei Fingern</b> hineinzoomen – je näher, desto mehr Fragen</span></div>
+    <nav class="kategorien" id="kategorien" aria-label="Nach Kategorie filtern"></nav>
     <div class="vorschau" id="vorschau"></div>
     <button class="zoomknopf" id="zoomZurueck">⤺ Ganzer Kosmos</button>
     <nav class="legende" id="legende" aria-label="Nach Jahr filtern"></nav>
@@ -150,10 +202,12 @@
             <button id="kNachbar">Nächste Frage danach →</button>
             <a class="knopf" id="kThread" target="_blank" rel="noopener"></a>
         </div>
+        <div class="kats" id="kKats"></div>
         <div class="nachbarn" id="kInfo"></div>
     </article>
 
 <script src="daten.js"></script>
+<script src="kategorien.js"></script>
 <script>
 (() => {
     const himmel = document.getElementById('himmel');
@@ -165,7 +219,10 @@
 
     let fragen = [], sterne = [], jahre = [], minJahr, maxJahr;
     let B = 0, H = 0, dpr = 1, R = 100, cx = 0, cy = 0, skala = 1;
-    let drehung = 0, filterJahr = null, ausgewaehlt = null, schwebe = null;
+    let drehung = 0, filterJahr = null, filterKat = null, ausgewaehlt = null, schwebe = null;
+    // Stern passt zu Jahres- und Kategorie-Filter?
+    const aktivStern = s => (!filterJahr || s.f.jahr === filterJahr) && (!filterKat || (filterKat === 'querbeet' ? !s.f.kategorien.length : s.f.kategorien.includes(filterKat)));
+    let letzterBlitz = 0;
     let maus = { x: .5, y: .5 }, parallaxe = { x: 0, y: 0 };
     // Ansicht: Bildschirmposition = Grundposition * z + t (Zoom zum Mauszeiger hin)
     const ansicht = { z: 1, tx: 0, ty: 0 };
@@ -235,28 +292,59 @@
         s.y = by * ansicht.z + ansicht.ty;
     }
 
+    // Wie viele Fragen gleichzeitig? Je weiter hineingezoomt, desto mehr (sichtbarer Ausschnitt ist kleiner, Platz ist da)
+    const maxBlitze = () => {
+        const basis = B < 640 ? 2 : 3;
+        return Math.round(Math.min(B < 640 ? 6 : 12, basis * Math.pow(ansicht.z, .85)));
+    };
+    const linkerRand = () => {
+        const k = document.getElementById('kategorien');
+        return B >= 900 && k ? k.getBoundingClientRect().right + 12 : 12;
+    };
+    const ueberlappt = (a, b, rand = 14) => a.x < b.x + b.w + rand && b.x < a.x + a.w + rand && a.y < b.y + b.h + rand && b.y < a.y + a.h + rand;
+
     // Eine zufällige Frage aufblitzen lassen
     function blitzStarten() {
-        const max = B < 640 ? 2 : 3;
-        if (document.hidden || blitze.length >= max || karte.classList.contains('offen')) return;
-        // Nur Sterne in einer anderen Himmelsrichtung als die schon leuchtenden – so überlappen die Etiketten kaum
+        if (document.hidden || blitze.length >= maxBlitze() || karte.classList.contains('offen')) return;
+        letzterBlitz = performance.now();
         const gx = cx * ansicht.z + ansicht.tx, gy = cy * ansicht.z + ansicht.ty;
         const richtung = s => Math.atan2(s.y - gy, s.x - gx);
         const abstand = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
-        const pool = sterne.filter(s => (!filterJahr || s.f.jahr === filterJahr) && (ansicht.z > 1.2 || s.r > .25) &&
-            s.x > 40 && s.x < B - 40 && s.y > 40 && s.y < H - 80 &&
-            blitze.every(b => abstand(richtung(s), richtung(b.s)) > 1.4));
+        const links = linkerRand();
+        const nah = ansicht.z > 1.4;
+        const bw = nah ? Math.min(250, B * .62) : Math.min(340, B * .72), bh = nah ? 84 : 110; // geschätzte Etikettgröße
+        const pool = sterne.filter(s => aktivStern(s) && (nah || s.r > .25) &&
+            s.x > links + 20 && s.x < B - 40 && s.y > 40 && s.y < H - (B < 900 ? 150 : 120) &&
+            (nah
+                // Hineingezoomt: Etikett neben dem Stern, darf kein anderes überdecken
+                ? blitze.every(b => b.x === undefined || !ueberlappt(etikettRechteck(s, bw, bh, 0), b))
+                // Übersicht: Sterne in unterschiedlichen Himmelsrichtungen
+                : blitze.every(b => abstand(richtung(s), richtung(b.s)) > 1.4)));
         if (!pool.length) return;
         const s = AWF.zufall(pool);
         const el = document.createElement('div');
-        el.className = 'blitz';
+        el.className = 'blitz' + (nah ? ' kompakt' : '');
         el.style.setProperty('--f', s.farbe);
         const d = document.createElement('div'); d.className = 'datum'; d.textContent = s.f.datum;
         const t = document.createElement('div'); t.textContent = s.f.text;
         el.append(d, t);
         el.addEventListener('click', () => oeffnen(s));
         document.body.appendChild(el);
-        blitze.push({ s, el, geboren: performance.now(), dauer: 7000 + Math.random() * 2500, dx: 0, dy: 0 });
+        blitze.push({ s, el, geboren: performance.now(), dauer: 7000 + Math.random() * 2500, nah });
+    }
+
+    // Etikett-Position neben dem Stern (hineingezoomt): rechts daneben, am rechten Rand nach links gespiegelt
+    function etikettRechteck(s, w, h, t) {
+        const rechts = s.x + 22 + w < B - 12;
+        return einpassen({ x: rechts ? s.x + 22 : s.x - 22 - w, y: s.y - h / 2 - t * 26 * TEMPO, w, h });
+    }
+    // Etikett in den freien Bildschirmbereich schieben (nicht unter Kopf, Leisten und Ränder)
+    function einpassen(r) {
+        const x = Math.max(linkerRand(), Math.min(B - r.w - 12, r.x));
+        const kopf = document.querySelector('.kopf').getBoundingClientRect();
+        const oben = x < kopf.right + 10 ? kopf.bottom + 10 : 64;
+        const y = Math.max(oben, Math.min(H - r.h - (B < 900 ? 148 : 64), r.y));
+        return { x, y, w: r.w, h: r.h };
     }
 
     function blitzeAktualisieren(jetzt) {
@@ -267,17 +355,21 @@
             const s = b.s;
             // Stern durch Zoomen/Verschieben aus dem Bild geraten → Etikett zügig ausblenden
             if ((s.x < 0 || s.x > B || s.y < 0 || s.y > H) && t < .82) b.geboren = jetzt - b.dauer * .82;
-            // Etikett schwebt vom Stern nach außen weg
-            const vx = s.x - (cx * ansicht.z + ansicht.tx), vy = s.y - (cy * ansicht.z + ansicht.ty), len = Math.hypot(vx, vy) || 1;
-            const abst = 40 + t * 60 * TEMPO;
             const w = b.el.offsetWidth, h = b.el.offsetHeight;
-            let x = s.x + vx / len * abst - (vx < 0 ? w : 0);
-            let y = s.y + vy / len * abst - (vy < 0 ? h : 0);
-            x = Math.max(12, Math.min(B - w - 12, x));
-            // nicht über den Zähler-Kopf legen
-            const kopf = document.querySelector('.kopf').getBoundingClientRect();
-            const oben = x < kopf.right + 10 ? kopf.bottom + 10 : 64;
-            y = Math.max(oben, Math.min(H - h - 64, y));
+            let x, y;
+            if (b.nah) {
+                // Hineingezoomt: Etikett direkt neben dem Stern, steigt langsam auf
+                ({ x, y } = etikettRechteck(s, w, h, t));
+            } else {
+                // Übersicht: Etikett schwebt vom Stern nach außen weg
+                const vx = s.x - (cx * ansicht.z + ansicht.tx), vy = s.y - (cy * ansicht.z + ansicht.ty), len = Math.hypot(vx, vy) || 1;
+                const abst = 40 + t * 60 * TEMPO;
+                x = s.x + vx / len * abst - (vx < 0 ? w : 0);
+                y = s.y + vy / len * abst - (vy < 0 ? h : 0);
+            }
+            ({ x, y } = einpassen({ x, y, w, h }));
+            // Zoomstufe gewechselt (Übersicht ↔ nah)? Dann alte Etiketten zügig ausblenden
+            if (b.nah !== (ansicht.z > 1.4) && t < .82) b.geboren = jetzt - b.dauer * .82;
             b.x = x; b.y = y; b.w = w; b.h = h;
             const alpha = t < .12 ? t / .12 : t > .82 ? (1 - t) / .18 : 1;
             b.alpha = alpha;
@@ -309,7 +401,7 @@
         const zeit = jetzt / 1000;
         for (const s of sterne) {
             sternPosition(s);
-            const aktiv = !filterJahr || s.f.jahr === filterJahr;
+            const aktiv = aktivStern(s);
             const funkeln = .55 + .45 * Math.sin(zeit * s.funkel * TEMPO + s.phase);
             let a = (aktiv ? .55 + .45 * funkeln : .07);
             if (s.x < -30 || s.x > B + 30 || s.y < -30 || s.y > H + 30) { s.glanz = 0; continue; }
@@ -347,7 +439,7 @@
     function naechsterStern(x, y, radius) {
         let best = null, bd = radius * radius;
         for (const s of sterne) {
-            if (filterJahr && s.f.jahr !== filterJahr) continue;
+            if (!aktivStern(s)) continue;
             const d = (s.x - x) ** 2 + (s.y - y) ** 2;
             if (d < bd) { bd = d; best = s; }
         }
@@ -364,6 +456,8 @@
         const a = document.getElementById('kThread');
         if (f.thread) { a.href = f.thread.url; a.textContent = `Diskussion auf ${f.thread.label} ↗`; a.style.display = ''; }
         else a.style.display = 'none';
+        const kk = document.getElementById('kKats'); kk.textContent = '';
+        f.kategorien.forEach(id => { const sp = document.createElement('span'); const k = KAT.kategorie(id); sp.textContent = k.name; sp.style.setProperty('--k', k.farbe); kk.appendChild(sp); });
         const imJahr = fragen.filter(q => q.jahr === f.jahr).length;
         document.getElementById('kInfo').textContent =
             `Frage Nr. ${AWF.zahl(f.nr + 1)} von ${AWF.zahl(fragen.length)} · eine von ${imJahr} aus ${f.jahr}`;
@@ -384,14 +478,44 @@
             b.addEventListener('click', () => {
                 filterJahr = jahr;
                 nav.querySelectorAll('button').forEach(x => x.classList.toggle('aktiv', x === b));
-                blitze.forEach(x => x.el.remove()); blitze.length = 0;
-                blitzStarten();
+                filterGeaendert();
             });
             nav.appendChild(b);
             return b;
         };
         knopf('Alle Jahre', null, AWF.zahl(fragen.length)).classList.add('aktiv');
         jahre.forEach(j => knopf(String(j), j, fragen.filter(f => f.jahr === j).length));
+    }
+
+    function filterGeaendert() {
+        blitze.forEach(x => x.el.remove()); blitze.length = 0;
+        AWF.hochzaehlen(document.getElementById('zaehler'), sterne.filter(aktivStern).length, 600);
+        blitzStarten();
+    }
+
+    // Kategorien-Leiste (dieselben 20 Kategorien wie in allen Konzepten)
+    function kategorienBauen() {
+        const nav = document.getElementById('kategorien');
+        const t = document.createElement('div'); t.className = 'titel'; t.textContent = 'Kategorien'; nav.appendChild(t);
+        const knopf = (k, anzahl) => {
+            const b = document.createElement('button'); b.type = 'button';
+            const i = document.createElement('i'); b.style.setProperty('--k', k ? k.farbe : '#fff');
+            const sp = document.createElement('span'); sp.textContent = k ? k.name : 'Alle Kategorien';
+            const sm = document.createElement('small'); sm.textContent = AWF.zahl(anzahl);
+            b.append(i, sp, sm);
+            if (!k) b.classList.add('aktiv');
+            b.addEventListener('click', () => {
+                filterKat = k ? k.id : null;
+                nav.querySelectorAll('button').forEach(x => x.classList.toggle('aktiv', x === b));
+                filterGeaendert();
+            });
+            nav.appendChild(b);
+        };
+        knopf(null, fragen.length);
+        KAT.top(20).forEach(k => knopf(k, k.anzahl));
+        // Leiste unter dem Zähler-Kopf beginnen lassen
+        const kopf = document.querySelector('.kopf').getBoundingClientRect();
+        nav.style.setProperty('--kat-top', (kopf.bottom + 22) + 'px');
     }
 
     // Eingaben
@@ -415,6 +539,7 @@
 
     // Zoomen um einen Bildschirmpunkt
     function zoomen(faktor, px, py, sanft) {
+        if (faktor > 1) document.getElementById('zoomtipp').classList.add('weg');
         const basis = ansichtZiel || ansicht;
         const z = Math.max(1, Math.min(14, basis.z * faktor));
         const f = z / basis.z;
@@ -449,6 +574,7 @@
         if (pinch && zeiger.size === 2) {
             const [p1, p2] = [...zeiger.values()];
             const z = Math.max(1, Math.min(14, pinch.z * Math.hypot(p1.x - p2.x, p1.y - p2.y) / pinch.d));
+            if (z > 1.1) document.getElementById('zoomtipp').classList.add('weg');
             const f = z / pinch.z;
             Object.assign(ansicht, { z, tx: pinch.mx - (pinch.mx - pinch.tx) * f, ty: pinch.my - (pinch.my - pinch.ty) * f });
             ansichtZiel = null;
@@ -486,7 +612,7 @@
     document.getElementById('kZu').addEventListener('click', schliessen);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') schliessen(); });
     document.getElementById('kZufall').addEventListener('click', () => {
-        oeffnen(AWF.zufall(sterne.filter(s => !filterJahr || s.f.jahr === filterJahr)));
+        oeffnen(AWF.zufall(sterne.filter(aktivStern)));
     });
     document.getElementById('kNachbar').addEventListener('click', () => {
         if (ausgewaehlt) oeffnen(sterne[(ausgewaehlt.f.nr + 1) % sterne.length]);
@@ -494,7 +620,7 @@
     addEventListener('resize', groesseAnpassen);
 
     AWF.laden().then(daten => {
-        fragen = daten;
+        fragen = KAT.zuordnen(daten);
         jahre = [...new Set(fragen.map(f => f.jahr))];
         minJahr = jahre[0]; maxJahr = jahre[jahre.length - 1];
         jahre.forEach(j => sprites[j] = sprite(AWF.jahresFarbe(j, minJahr, maxJahr)));
@@ -505,10 +631,12 @@
         groesseAnpassen();
         layout();
         legendeBauen();
+        kategorienBauen();
         AWF.hochzaehlen(document.getElementById('zaehler'), fragen.length);
         requestAnimationFrame(zeichnen);
         setTimeout(blitzStarten, 900);
-        setInterval(blitzStarten, 2300);
+        // Takt: in der Übersicht alle 2,3 s eine neue Frage, hineingezoomt deutlich öfter
+        setInterval(() => { if (performance.now() - letzterBlitz > 2300 / Math.min(4, Math.pow(ansicht.z, .9))) blitzStarten(); }, 250);
     }).catch(err => {
         console.error(err);
         document.getElementById('status').textContent = 'Die Aufwachfragen konnten gerade nicht geladen werden. Bitte später noch einmal versuchen.';
