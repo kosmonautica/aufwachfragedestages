@@ -75,7 +75,7 @@
   - Footer: "Autor: Udo Wiegärtner · Quelle: www.aufwachfrage.de"
 - **Views:**
   - `kosmos.html` – Fragen-Kosmos: spiral galaxy, one star per question (oldest inside); zoom, search, filter by category and year; the large counter top left and the description below it adapt to active filters (number of matching questions, naming search term, category and year); the question dialog offers "← Vorherige Frage" and "Nächste Frage danach →"
-  - `archiv.html` – Archiv der #Aufwachfrage: chronological table with year/month separators, category tags, thread links, calendar heatmap, search and category filter
+  - `archiv.html` – Archiv der #Aufwachfrage: chronological table with year/month separators, category tags, thread links, calendar heatmap, search and category filter; the "Zufall" button jumps to a random question and keeps that row highlighted until the next pick
   - `express.html` – Fragen-Express: horizontally moving lanes per year or per topic; lanes can be dragged with the mouse; a vertical line marks where a lane starts over
   - `netz.html` – Gedanken-Netz: graph of related questions grouped into "Gedankenwelten"; clicking a question opens a focus view of its related questions; the cards in the focus view float noticeably but calmly back and forth (text stays readable); switching to a related question highlights the questions not shown before with a yellow frame (no text label)
   - `gedankenblasen.html` – Gedankenblasen: questions rise as bubbles; filter by category
