@@ -278,7 +278,7 @@
                 monat = f.monat;
                 const n = sichtbar.filter(q => q.jahr === jahr && q.monat === monat).length;
                 frag.appendChild(trenner('monat', `m${jahr}-${monat}`, td => {
-                    td.append(MONATE[monat - 1]);
+                    td.append(`${MONATE[monat - 1]} ${jahr}`);
                     const s = document.createElement('span'); s.textContent = `${n} ${n === 1 ? 'Frage' : 'Fragen'}`; td.appendChild(s);
                 }));
             }
