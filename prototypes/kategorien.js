@@ -1,138 +1,66 @@
 /* Metakategorien und unscharfe Suche für die Aufwachfragen.
  *
- * Jede Kategorie besteht aus Synonymgruppen. Ein Begriff ist ein Wortanfang
- * (Präfix), z. B. "führ" trifft führen, Führung, Führungskraft. Endet ein
- * Begriff auf "!", muss das Wort genau so lauten (plus übliche Endungen wie
- * -e, -en, -er, -s), damit z. B. "mut!" nicht bei "Mutter" anschlägt.
+ * Grundlage ist die gemeinsame Begriffs-Datenbank (konzepte.js): rund 120 Konzepte,
+ * je Konzept alle Wörter, die dasselbe meinen. Jede der Kategorien setzt sich aus
+ * Konzepten zusammen; eine Frage gehört zu einer Kategorie, wenn eines ihrer
+ * Konzepte darin vorkommt.
  *
- * Die Suche erweitert jedes Suchwort um die Synonymgruppe, in die es fällt
+ * Die Suche erweitert jedes Suchwort um das Konzept, in das es fällt
  * ("führen" → Leader, Leadership, Chef, Management …), und toleriert kleine
  * Tippfehler über den Wortschatz aller Fragen (Levenshtein-Abstand 1–2).
  *
- * Die Auswahl der 20 Kategorien beruht auf einer Auswertung aller Fragen
- * (Häufigkeit der Begriffe, Abdeckung je Kategorie).
+ * Namen und Auswahl der Kategorien beruhen auf einer Auswertung aller Fragen
+ * (Häufigkeit, Abdeckung, eigene Tonalität und Hashtags).
  */
 const KAT = (() => {
+    const KDB = typeof KONZEPTE !== 'undefined' ? KONZEPTE : require('./konzepte.js');
+    const { falten, regexAus } = KDB;
+
     const KATEGORIEN = [
-        { id: 'fuehrung', name: 'Leadership & Chef*innen', gruppen: [
-            ['führ', 'leader', 'leadership', 'lead!', 'leading', 'servantlead', 'servant lead', 'chef', 'boss', 'vorgesetzt', 'manager', 'management', 'managen', 'hierarch', 'micromanag', 'mikromanag'],
-        ] },
-        { id: 'team', name: 'Team & Kolleg*innen', gruppen: [
-            ['team', 'kolleg', 'colleague', 'zusammenarbeit', 'zusammen arbeit', 'collaborat', 'mitarbeit', 'employee'],
-        ] },
-        { id: 'agil', name: '#Agile & Scrum', gruppen: [
-            ['agil', 'scrum', 'kanban', 'sprint', 'retro', 'retrospektiv', 'daily', 'okr', 'productowner', 'product owner', 'safe!', 'lean!', 'kaizen', 'coach', 'liberatingstructures', 'openspace', 'open space', 'barcamp'],
-        ] },
-        { id: 'arbeitsalltag', name: 'Meetings & #RemoteWork', gruppen: [
-            ['meeting', 'besprechung', 'konferenz', 'workshop', 'termin', 'kalender', 'calendar', 'session'],
-            ['homeoffice', 'home office', 'remote', 'hybrid', 'präsenz', 'videocall', 'videokonferenz', 'zoom!', 'büro', 'office'],
-            ['e-mail', 'email', 'mail!', 'mails!', 'slack', 'chat!'],
-        ] },
-        { id: 'karriere', name: 'Job & Berufsleben', gruppen: [
-            ['karriere', 'career', 'beruf', 'job', 'bewerb', 'gehalt', 'salary', 'arbeitgeber', 'employer', 'kündig', 'titel', 'title!', 'promotion', 'befördert', 'beförder'],
-        ] },
-        { id: 'organisation', name: '#Firmenkultur & #NewWork', gruppen: [
-            ['unternehm', 'firma', 'firmen', 'company', 'companies', 'organisation', 'organization', 'konzern', 'startup', 'corporate'],
-            ['kultur', 'culture', 'newwork', 'new work', 'culturehacking', 'betriebsrat', 'regeln', 'policy', 'silo', 'strategie', 'strategy', 'transformation', 'bürokrat', 'bureaucra', 'prozess', 'process'],
-        ] },
-        { id: 'lernen', name: 'Lernen & #Mentor', gruppen: [
-            ['lern', 'learn', 'workingoutloud', 'wol!', 'wissen', 'knowledge', 'weiterbild', 'schule', 'studi', 'universit', 'ausbildung', 'training', 'mentor', 'lehrer', 'teacher'],
-        ] },
-        { id: 'buecher', name: '#Nervennahrung: Bücher & Podcasts', gruppen: [
-            ['buch', 'bücher', 'book', 'lese', 'lies', 'gelesen', 'read!', 'reading', 'roman', 'autor'],
-            ['podcast', 'ted!', 'ted-talk', 'tedtalk', 'nervennahrung', 'storytelling', 'storycubes', 'film', 'serie', 'movie', 'song', 'musik', 'music', 'lied', 'zitat', 'quote', 'talk!', 'talks!', 'vortrag', 'netflix', 'youtube'],
-        ] },
-        { id: 'fehler', name: 'Fehler & #Scheitern', gruppen: [
-            ['fehler', 'scheiter', 'irrtum', 'irrtümer', 'lektion', 'lesson', 'fuckup', 'fuck-up', 'kulturschulden', 'technischeschulden', 'cargocult', 'cargo cult', 'versag', 'mistake', 'fail', 'misserfolg', 'falsch', 'wrong', 'schiefgeh', 'schief gegangen', 'vermassel', 'bereu', 'regret'],
-        ] },
-        { id: 'mut', name: '#Mut, #Angst & #Komfortzone', gruppen: [
-            ['mut!', 'mutig', 'courage', 'brave', 'wagst', 'wagt!', 'gewagt', 'wage!', 'trau!', 'traust', 'getraut', 'herangetraut', 'komfortzone', 'comfortzone', 'comfort zone', 'risiko', 'risk'],
-            ['angst', 'ängst', 'fear', 'afraid', 'furcht', 'fürcht', 'sorge', 'sorgen', 'wovor', 'unsicher', 'panik', 'scared'],
-        ] },
-        { id: 'glueck', name: 'Glück, Freude & Dankbarkeit', gruppen: [
-            ['glück', 'hoffnung', 'hoffen', 'zufrieden', 'happy', 'happiness', 'freude', 'freust', 'freut', 'freuen', 'gefreut', 'spaß', 'spass', 'fun!', 'froh', 'lach', 'laugh', 'genieß', 'genies', 'enjoy', 'begeister', 'enthusias', 'dankbar', 'grateful', 'gratitude'],
-        ] },
-        { id: 'gefuehle', name: 'Gefühlslage', gruppen: [
-            ['gefühl', 'fühl', 'emotion', 'feel', 'stimmung', 'mood', 'laune'],
-            ['wut', 'wütend', 'ärger', 'ärgert', 'angry', 'traurig', 'trauer', 'sad!', 'hass', 'hate', 'neid', 'stolz', 'proud', 'scham', 'schäm', 'peinlich', 'einsam', 'lonely', 'enttäusch', 'frust', 'verletz', 'sarkasmus'],
-        ] },
-        { id: 'werte', name: '#Demut, #Respekt & #Vergebung', gruppen: [
-            ['wert!', 'werte!', 'werten!', 'value', 'haltung', 'prinzip', 'principle', 'moral', 'ethi', 'gewissen'],
-            ['demut', 'demüt', 'bescheiden', 'anstand', 'höflich', 'empathi', 'wertschätz', 'gerechtigkeit', 'humble', 'humility', 'respekt', 'respect', 'vertrau', 'trust', 'ehrlich', 'honest', 'integrität', 'integrity', 'fair', 'toleran', 'vergeb', 'verzeih', 'forgiv'],
-        ] },
-        { id: 'sinn', name: 'Das große Wofür', gruppen: [
-            ['sinn!', 'sinnvoll', 'sinnhaft', 'purpose', 'meaning', 'berufung', 'calling', 'lebensziel', 'lebenswerk', 'vermächtnis', 'legacy', 'wofür', 'wozu', 'erfüll'],
-            ['erfolg', 'success', 'ziel', 'goal', 'traum', 'träum', 'dream', 'wunsch', 'wünsch', 'wish', 'ambition'],
-        ] },
-        { id: 'beziehungen', name: 'Familie & Freund*innen', gruppen: [
-            ['freund', 'friend', 'freundschaft', 'friendship'],
-            ['familie', 'family', 'eltern', 'parent', 'mutter', 'vater', 'mother', 'father', 'mama', 'papa', 'kind', 'kinder', 'child', 'kids', 'tochter', 'sohn', 'geschwister', 'oma!', 'opa!', 'großeltern'],
-            ['partner', 'liebe', 'lieb!', 'love', 'beziehung', 'relationship', 'ehe!', 'heirat', 'verliebt'],
-        ] },
-        { id: 'kommunikation', name: '#Feedback & Gespräche', gruppen: [
-            ['feedback', 'kritik', 'critic', 'lob!', 'loben', 'gelobt', 'praise', 'kompliment', 'compliment'],
-            ['kommunik', 'communicat', 'gespräch', 'conversation', 'zuhör', 'listen', 'dialog', 'diskussion', 'discuss', 'small talk', 'smalltalk', 'präsentation', 'presentation', 'sprache', 'language'],
-            ['konflikt', 'conflict', 'streit', 'argument', 'meinung', 'opinion', 'widerspr', 'nein sag'],
-        ] },
-        { id: 'gewohnheiten', name: 'Rituale, Routinen & #Flow', gruppen: [
-            ['gewohnheit', 'habit', 'routine', 'ritual', 'puffer', 'neujahrsvorsatz', 'vorsatz', 'vorsätze', 'sabbatical', 'alltag', 'morgen!', 'morgens', 'morning', 'abend', 'wochenende', 'weekend', 'feierabend'],
-            ['zeit!', 'time!', 'pause', 'break!', 'urlaub', 'vacation', 'holiday', 'ferien', 'produktiv', 'productiv', 'prokrastin', 'procrastin', 'aufschieb', 'to-do', 'todo', 'fokus', 'focus', 'flow!'],
-        ] },
-        { id: 'gesundheit', name: 'Akku & Energievampire', gruppen: [
-            ['gesund', 'health', 'krank', 'sick', 'sport', 'joggen', 'fitness', 'schlaf', 'sleep', 'müde', 'tired'],
-            ['stress', 'burnout', 'burn-out', 'erschöpf', 'energie', 'energy', 'energievampir', 'entspann', 'relax', 'meditat', 'achtsam', 'mindful', 'resilien'],
-            ['kaffee', 'coffee', 'tee!', 'essen!', 'food', 'frühstück', 'breakfast', 'kochen', 'cook'],
-        ] },
-        { id: 'zukunft', name: 'Wandel & #Innovation', gruppen: [
-            ['zukunft', 'zukünft', 'future', 'morgen von', 'in zehn jahren', 'in 10 jahren', 'vision', 'utopi'],
-            ['veränder', 'change', 'wandel', 'neuanfang', 'neu anfang', 'innovation', 'innovat', 'disrupt', 'experiment'],
-        ] },
-        { id: 'technik', name: '#SocialMedia & #Dreckstools', gruppen: [
-            ['digital', 'technik', 'technolog', 'tech!', 'software', 'computer', 'internet', 'online', 'app!', 'apps!', 'smartphone', 'handy', 'ki!', 'künstliche intelligenz', 'ai!', 'chatgpt', 'roboter', 'robot', 'automatis', 'algorithm', 'daten', 'data'],
-            ['social media', 'socialmedia', 'dreckstool', 'tool!', 'tools!', 'screenshot', 'wikipedia', 'twitter', 'linkedin', 'instagram', 'facebook', 'tiktok', 'mastodon', 'blog'],
-        ] },
-        { id: 'gesellschaft', name: 'Weltgeschehen & #Corona', gruppen: [
-            ['gesellschaft', 'society', 'politik', 'politi', 'demokrat', 'democra', 'wahl!', 'wahlen', 'election', 'deutschland', 'germany', 'europa', 'trump', 'welt!', 'world'],
-            ['corona', 'covid', 'pandemi', 'lockdown', 'socialdistancing', 'brexit', 'frieden', 'heimat', 'krise', 'crisis', 'krieg', 'klima', 'climate', 'umwelt', 'nachhaltig', 'sustainab'],
-        ] },
-        { id: 'gedankenspiele', name: 'Was wäre, wenn …?', gruppen: [
-            ['superkraft', 'superpower', 'superheld', 'superhero', 'zauber', 'magic', 'magisch', 'fee!', 'zeitmaschine', 'time machine', 'zeitreise', 'insel', 'island', 'lotto', 'millionär', 'million'],
-            ['stell dir vor', 'imagine', 'angenommen', 'gesetzt den fall', 'was wäre', 'what if', 'hättest du', 'wärst du', 'if you could'],
-        ] },
-        { id: 'erinnerung', name: 'Damals & Kindheit', gruppen: [
-            ['erinner', 'remember', 'memory', 'memories', 'kindheit', 'childhood', 'jugend', 'früher', 'damals', 'jünger', 'younger', 'nostalg', 'vergangen', 'erstes mal', 'ersten mal', 'first time'],
-        ] },
+        { id: 'fuehrung', name: 'Leadership & Chef*innen', konzepte: ['fuehrung', 'macht', 'entscheidung'] },
+        { id: 'team', name: 'Team & Kolleg*innen', konzepte: ['team', 'kollegen', 'mitarbeitende', 'vertrauen'] },
+        { id: 'agil', name: '#Agile & Scrum', konzepte: ['agil', 'agilcoach', 'experiment'] },
+        { id: 'arbeitsalltag', name: 'Meetings & #RemoteWork', konzepte: ['meetings', 'remote', 'buero', 'netzwerk'] },
+        { id: 'karriere', name: 'Job & Berufsleben', konzepte: ['job', 'karriere', 'arbeitgeber', 'talente'] },
+        { id: 'organisation', name: '#Firmenkultur & #NewWork', konzepte: ['organisation', 'kultur', 'regeln', 'kunden', 'qualitaet'] },
+        { id: 'lernen', name: 'Lernen & #Mentor', konzepte: ['lernen', 'schule', 'neugier', 'fragenstellen', 'spielen'] },
+        { id: 'buecher', name: '#Nervennahrung: Bücher & Podcasts', konzepte: ['buecher', 'medien', 'musik', 'geschichten'] },
+        { id: 'fehler', name: 'Fehler & #Scheitern', konzepte: ['fehler', 'scheitern', 'resilienz'] },
+        { id: 'mut', name: '#Mut, #Angst & #Komfortzone', konzepte: ['mut', 'angst', 'komfortzone', 'risiko', 'unsicherheit'] },
+        { id: 'glueck', name: 'Glück, Freude & Dankbarkeit', konzepte: ['glueck', 'dankbarkeit', 'humor', 'trost', 'genuss'] },
+        { id: 'gefuehle', name: 'Gefühlslage', konzepte: ['gefuehle', 'wut', 'trauer', 'scham', 'neid', 'einsamkeit', 'intuition'] },
+        { id: 'werte', name: '#Demut, #Respekt & #Vergebung', konzepte: ['werte', 'moral', 'respekt', 'toleranz', 'vergebung', 'ehrlichkeit', 'ego', 'empathie', 'verantwortung', 'freiheit', 'wahrheit'] },
+        { id: 'sinn', name: 'Das große Wofür', konzepte: ['sinn', 'ziele', 'erfolg', 'leidenschaft', 'anspruch', 'glaube', 'tod', 'vergaenglichkeit'] },
+        { id: 'beziehungen', name: 'Familie & Freund*innen', konzepte: ['beziehungen', 'freundschaft', 'familie', 'kinder', 'liebe', 'erziehung'] },
+        { id: 'kommunikation', name: '#Feedback & Gespräche', konzepte: ['kommunikation', 'feedback', 'konflikt', 'meinung', 'sprache', 'wirkung'] },
+        { id: 'gewohnheiten', name: 'Rituale, Routinen & #Flow', konzepte: ['gewohnheiten', 'morgen', 'produktivitaet', 'flow', 'zeit', 'pause', 'balance', 'feiertage', 'rueckblick'] },
+        { id: 'gesundheit', name: 'Akku & Energievampire', konzepte: ['gesundheit', 'energie', 'stress', 'leichtigkeit', 'schlaf', 'geduld', 'sport'] },
+        { id: 'zukunft', name: 'Wandel & #Innovation', konzepte: ['zukunft', 'veraenderung', 'innovation', 'kreativitaet'] },
+        { id: 'technik', name: '#SocialMedia & #Dreckstools', konzepte: ['technik', 'socialmedia'] },
+        { id: 'gesellschaft', name: 'Weltgeschehen & #Corona', konzepte: ['gesellschaft', 'politik', 'krieg', 'corona', 'umwelt', 'geld', 'mobilitaet'] },
+        { id: 'gedankenspiele', name: 'Was wäre, wenn …?', konzepte: ['gedankenspiel', 'entweder'] },
+        { id: 'erinnerung', name: 'Damals & Kindheit', konzepte: ['erinnerung', 'kindheit'] },
     ];
-
-    // Umlaute falten, Länge bleibt gleich (wichtig für das Markieren der Treffer)
-    const falten = s => s.toLowerCase().replace(/[äàáâ]/g, 'a').replace(/[öòóô]/g, 'o').replace(/[üùúû]/g, 'u').replace(/ß/g, 's').replace(/[éèê]/g, 'e');
-    const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const ENDUNGEN = '(?:e|en|er|ern|es|s|n|st|t|te|ten|ung)?';
-
-    // Begriff → Regex-Fragment (auf gefaltetem Text)
-    function fragment(begriff) {
-        const voll = begriff.endsWith('!');
-        const b = esc(falten(voll ? begriff.slice(0, -1) : begriff)).replace(/ /g, '[\\s#-]*');
-        return voll ? b + ENDUNGEN + '(?!\\p{L})' : b;
-    }
-    const regexAus = begriffe => new RegExp('(?<!\\p{L})(?:' + begriffe.map(fragment).join('|') + ')', 'giu');
 
     KATEGORIEN.forEach((k, i) => {
         // Gut unterscheidbare Farben: Farbton im Goldenen Winkel verteilt
         k.farbe = `hsl(${Math.round((i * 137.508 + 12) % 360)}, 72%, 52%)`;
-        k.begriffe = k.gruppen.flat();
-        k.regex = regexAus(k.begriffe);
+        k.konzepte.forEach(id => { if (!KDB.konzept(id)) console.warn('Unbekanntes Konzept in Kategorie', k.id, id); });
+        k.begriffe = k.konzepte.flatMap(id => KDB.konzept(id).b);
+        k.regex = regexAus(k.begriffe);   // zum Markieren der Treffer
     });
-    const ALLE_GRUPPEN = KATEGORIEN.flatMap(k => k.gruppen);
+    // Synonymgruppen für die Suche = die Konzepte der Begriffs-Datenbank
+    const ALLE_GRUPPEN = KDB.liste.map(k => k.b);
 
-    // Fragen den Kategorien zuordnen (mehrere möglich) und Wortschatz für die Tippfehler-Toleranz aufbauen
+    // Fragen Konzepten und Kategorien zuordnen (mehrere möglich) und Wortschatz für die Tippfehler-Toleranz aufbauen
     let wortschatz = [], alleFragen = [];
     function zuordnen(fragen) {
         alleFragen = fragen;
         const ws = new Set();
         for (const f of fragen) {
             f.gefaltet = falten(f.text);
-            f.kategorien = KATEGORIEN.filter(k => { k.regex.lastIndex = 0; return k.regex.test(f.gefaltet); }).map(k => k.id);
+            f.konzepte = KDB.erkennen(f.text);
+            f.kategorien = KATEGORIEN.filter(k => k.konzepte.some(id => f.konzepte.includes(id))).map(k => k.id);
             for (const w of f.gefaltet.match(/\p{L}{4,}/gu) || []) ws.add(w);
         }
         KATEGORIEN.forEach(k => { k.anzahl = fragen.filter(f => f.kategorien.includes(k.id)).length; });
@@ -179,13 +107,13 @@ const KAT = (() => {
             const begriffe = new Set([w.length < 4 ? w + '!' : st]);
             if (w.length >= 3) for (const g of ALLE_GRUPPEN) {
                 const treffer = g.some(b => {
-                    const bf = falten(b.replace('!', ''));
+                    const bf = falten(b.replace(/[!=]$/, ''));
                     if (bf.includes(' ')) return false;
-                    if (b.endsWith('!')) return st === bf || w === bf || stamm(bf) === st;
+                    if (/[!=]$/.test(b)) return st === bf || w === bf || stamm(bf) === st;
                     // Suchwort beginnt mit dem Begriff (führungskraft → führ) oder ist dessen gebeugte Form (kinder ↔ kind)
                     return (bf.length >= 3 && w.startsWith(bf)) || (st.length >= 4 && bf.startsWith(st) && bf.length - st.length <= 3);
                 });
-                if (treffer) g.forEach(b => { begriffe.add(b); auch.add(b.replace('!', '')); });
+                if (treffer) g.forEach(b => { begriffe.add(b); if (!b.includes(' ')) auch.add(b.replace(/[!=]$/, '')); });
             }
             return begriffe;
         }

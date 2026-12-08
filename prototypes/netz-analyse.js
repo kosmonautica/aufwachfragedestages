@@ -1,7 +1,7 @@
 // Textanalyse für den Fragen-Graphen – komplett im Browser, ohne LLM.
 //
 // Vorgehen:
-// 1. Begriffs-Datenbank (netz-konzepte.js): rund 120 Konzepte mit ihren Wörtern (deutsch/englisch/Hashtags)
+// 1. Begriffs-Datenbank (konzepte.js, gemeinsam mit Kategorien und Suche): rund 120 Konzepte mit ihren Wörtern (deutsch/englisch/Hashtags)
 //    und Verwandtschaften untereinander (Angst ↔ Mut ↔ Komfortzone).
 // 2. Jede Frage bekommt ihre Konzepte; seltene Konzepte wiegen mehr (IDF), Frageformen weniger.
 // 3. Zwei Fragen sind ähnlich, wenn sie Konzepte teilen oder verwandte Konzepte haben; eine kleine
@@ -17,42 +17,12 @@ const NetzAnalyse = (() => {
         a about after all am an and any are as at be been being but by can could did do does doing for from had has have how i if in into is it its just me more most my no not of on one or our out over so some than that the their them then there these they this to too up us was we were what when where which who whom why will with would you your yours yourself
     `.trim().split(/\s+/));
 
-    // Synonyme und englische Begriffe auf einen deutschen Kernbegriff abbilden (nach Stammbildung)
-    const BEGRIFFE = {
-        boss: 'chef', chefin: 'chef', fuhrungskraft: 'chef', vorgesetzt: 'chef', manag: 'chef', leader: 'fuhrung', leadership: 'fuhrung', fuhr: 'fuhrung',
-        job: 'arbeit', work: 'arbeit', arbeits: 'arbeit', beruf: 'arbeit', beruflich: 'arbeit', firma: 'organisation', unternehm: 'organisation', company: 'organisation', organization: 'organisation',
-        fear: 'angst', angstlich: 'angst', furcht: 'angst', courag: 'mut', mutig: 'mut', brav: 'mut',
-        happy: 'gluck', happi: 'gluck', glucklich: 'gluck', freud: 'gluck', joy: 'gluck',
-        learn: 'lern', lernt: 'lern', gelernt: 'lern', team: 'team', kolleg: 'kolleg', colleagu: 'kolleg',
-        friend: 'freund', freundschaft: 'freund', famili: 'famili', family: 'famili', child: 'kind', kinder: 'kind', kindheit: 'kind', children: 'kind',
-        mistak: 'fehl', fehler: 'fehl', fail: 'scheit', failur: 'scheit', success: 'erfolg', erfolgreich: 'erfolg',
-        tim: 'zeit', futur: 'zukunft', past: 'vergang', chang: 'veränder', verander: 'veränder',
-        meet: 'meeting', meetings: 'meeting', emotion: 'gefuhl', feel: 'gefuhl', feeling: 'gefuhl', gefuhlt: 'gefuhl',
-        lieb: 'lieb', lov: 'lieb', trust: 'vertrau', vertraut: 'vertrau', stress: 'stress', gestresst: 'stress',
-        habit: 'gewohnheit', gewohnt: 'gewohnheit', book: 'buch', bucher: 'buch', music: 'musik', song: 'musik', lied: 'musik',
-        homeoffic: 'homeoffic', remot: 'homeoffic', pandemi: 'corona', covid: 'corona', lockdown: 'corona',
-        ag: 'agil', agil: 'agil', agility: 'agil', scrum: 'agil',
-        sinn: 'sinn', sinnvoll: 'sinn', purpos: 'sinn', meaning: 'sinn', wert: 'wert', valu: 'wert'
-    };
-
-    // Schöne Anzeigeformen für zusammengeführte Kernbegriffe (die Stämme selbst sind keine echten Wörter)
-    const ANZEIGE = {
-        chef: 'Chef', fuhrung: 'Führung', organisation: 'Organisation', arbeit: 'Arbeit', angst: 'Angst', mut: 'Mut',
-        gluck: 'Glück', gefuhl: 'Gefühle', homeoffic: 'Homeoffice', corona: 'Pandemie', agil: 'Agilität', kind: 'Kinder',
-        famili: 'Familie', freund: 'Freunde', fehl: 'Fehler', scheit: 'Scheitern', erfolg: 'Erfolg', 'veränder': 'Veränderung',
-        lern: 'Lernen', sinn: 'Sinn', wert: 'Werte', musik: 'Musik', buch: 'Bücher', vertrau: 'Vertrauen', meeting: 'Meetings',
-        gewohnheit: 'Gewohnheiten', zukunft: 'Zukunft', vergang: 'Vergangenheit', stress: 'Stress', lieb: 'Liebe',
-        kolleg: 'Kollegen', team: 'Team', zeit: 'Zeit'
-    };
-    // Wörter, die als Gruppenname nichts taugen (auch wenn sie in einer Gruppe häufig sind)
-    const NAMEN_STOPP = new Set('thing things last day days question questions awake wake make way time year week good best new great really people person something anything everything frag aufwachfrag barelyawakequestion wakeupquestion hashtag tweet twitter linkedin link links post voll eins top egal gut gute neu wort satz statement antwort geworden heimlich funktioniert hinsicht fall definition begriff unterschied gelegenheit verteilung umgang tipp ende wochen woche thema situation prozent art weise frage fragen'.split(' '));
-
     // Umlaute vereinheitlichen, Endungen grob kappen (vereinfachter deutscher Stemmer)
     function stamm(w) {
         w = w.replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 'ss');
         if (w.length > 5) w = w.replace(/(ungen|heiten|keiten|innen|ern|en|er|es|em|st|ing|ed|ly|s|e|n)$/, '');
         else if (w.length > 4) w = w.replace(/(en|er|es|e|s|n)$/, '');
-        return BEGRIFFE[w] || w;
+        return w;
     }
 
     // Liefert Wörter mit Hinweisen: Hashtag? Großgeschrieben (im Deutschen meist ein Substantiv)?
@@ -142,42 +112,12 @@ const NetzAnalyse = (() => {
         return zuordnung;
     }
 
-    // ── Begriffs-Datenbank (netz-konzepte.js) vorbereiten ────────────────────
-    const KONZEPTE = typeof NETZ_KONZEPTE !== 'undefined' ? NETZ_KONZEPTE : require('./netz-konzepte.js');
-    const falten = s => s.toLowerCase().replace(/[äàáâ]/g, 'a').replace(/[öòóô]/g, 'o').replace(/[üùúû]/g, 'u').replace(/ß/g, 's').replace(/[éèê]/g, 'e');
-    const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const ENDUNGEN = '(?:e|en|er|ern|es|s|n|st|t|te|ten|ung)?';
-    function fragment(begriff) {
-        const voll = begriff.endsWith('!'), genau = begriff.endsWith('=');
-        const b = esc(falten(voll || genau ? begriff.slice(0, -1) : begriff)).replace(/ /g, '[\\s#-]*');
-        return voll ? b + ENDUNGEN + '(?!\\p{L})' : genau ? b + '(?!\\p{L})' : b;
-    }
+    // Begriffs-Datenbank (konzepte.js) – dieselbe wie für Kategorien und Suche
+    const KDB = typeof KONZEPTE !== 'undefined' ? KONZEPTE : require('./konzepte.js');
     const KONZEPT = {};
-    KONZEPTE.forEach(k => {
-        k.regex = new RegExp('(?<!\\p{L})(?:' + k.b.map(fragment).join('|') + ')', 'iu');
-        k.gewicht = k.gewicht || 1;
-        k.verwandt = new Set();
-        KONZEPT[k.id] = k;
-    });
-    // Verwandtschaften gelten in beide Richtungen
-    KONZEPTE.forEach(k => (k.rel || []).forEach(r => {
-        if (!KONZEPT[r]) { console.warn('Unbekanntes Konzept in rel:', k.id, '→', r); return; }
-        if (r !== k.id) { k.verwandt.add(r); KONZEPT[r].verwandt.add(k.id); }
-    }));
+    KDB.liste.forEach(k => KONZEPT[k.id] = k);
     const VERWANDT = .4;        // Gewicht einer Verbindung über verwandte (nicht gleiche) Konzepte
     const WORTANTEIL = .2;      // Anteil der Wort-Ähnlichkeit (feine Unterschiede innerhalb eines Konzepts)
-
-    // Text für die Konzeptsuche säubern (Links, Erwähnungen, Danksagungen und das Aufwachfrage-Präfix raus)
-    const saeubern = t => falten(t
-        .replace(/^#?(Aufwachfrage|WakeUpQuestion|BarelyAwakeQuestion|GetAwakeQuestion):?/i, '')
-        .replace(/#(Aufwachfrage|WakeUpQuestion)\b/gi, ' ')
-        .replace(/https?:\/\/\S+/g, ' ')
-        .replace(/\[[^\]]*\]\([^)]*\)/g, ' ')
-        .replace(/@\w+/g, ' ')
-        .replace(/#?aufwachfrage\w*/gi, ' ')
-        // Floskeln, die nichts über das Thema sagen
-        .replace(/(in (der )?letzte[nr]? zeit|zur zeit|in dieser zeit|im übertragenen sinne?|(deiner|meiner|seiner|ihrer) meinung nach|am ende des tages)/gi, ' ')
-        .replace(/(danke für die frage an|danke an|thanks? for the|inspiriert durch|inspired by|die frage stammt|cc ).*$/gim, ' '));
 
     function analysieren(fragen, optionen = {}) {
         const k = optionen.nachbarn || 4;
@@ -185,13 +125,11 @@ const NetzAnalyse = (() => {
         const n = fragen.length;
 
         // 1. Konzepte je Frage erkennen
-        const konzepte = fragen.map(f => {
-            const t = saeubern(f.text);
-            return KONZEPTE.filter(kz => kz.regex.test(t)).map(kz => kz.id);
-        });
+        // (kategorien.js hat sie beim Zuordnen schon erkannt; sonst hier erkennen)
+        const konzepte = fragen.map(f => f.konzepte || KDB.erkennen(f.text));
         const kdf = {};
         konzepte.forEach(l => l.forEach(c => kdf[c] = (kdf[c] || 0) + 1));
-        KONZEPTE.forEach(kz => kz.anzahl = kdf[kz.id] || 0);
+        KDB.liste.forEach(kz => kz.anzahl = kdf[kz.id] || 0);
         // Gewicht = Seltenheit (IDF) × Konzeptgewicht; Frageformen (Gedankenspiel, Skala …) zählen weniger
         const vektoren = konzepte.map(l => {
             const v = {};

@@ -1,14 +1,17 @@
-// Begriffs-Datenbank für das Gedanken-Netz.
+// Begriffs-Datenbank für alle Konzepte (Kategorien, Suche, Gedanken-Netz).
 //
 // Jedes Konzept bündelt Wörter, die dasselbe meinen (deutsch/englisch, Hashtags, Wortformen).
-// Schreibweise der Begriffe wie in kategorien.js: Präfix ("führungskr" trifft "Führungskraft"),
+// Begriffe sind Wortanfänge ("führungskr" trifft "Führungskraft"),
 // mit "!" nur ganzes Wort plus übliche Endungen ("mut!" trifft "Mut", nicht "Mutter"),
 // mit "=" nur genau dieses Wort ("buch=" trifft "Buch", nicht "buchen").
 // "rel" verknüpft inhaltlich verwandte Konzepte (Angst ↔ Mut ↔ Komfortzone).
 // "gewicht" < 1 für Konzepte, die eher die Frageform als den Inhalt beschreiben.
-const NETZ_KONZEPTE = [
+//
+// Wer hier Wörter ergänzt, verbessert Kategorien-Filter, Suche und Netz-Verbindungen zugleich.
+const KONZEPTE = (() => {
+const LISTE = [
     // ── Arbeit & Organisation ─────────────────────────────────────────────
-    { id: 'fuehrung', name: 'Führung', b: ['führung', 'führungskr', 'führen!', 'führst', 'leader', 'leadership', 'lead!', 'leading', 'chef', 'boss', 'vorgesetzt', 'manager', 'management', 'managing', 'ceo', 'geschäftsführ', 'unternehmensleitung', 'servant', 'bereichsleit', 'abteilungsleit', 'teamleit'], rel: ['macht', 'verantwortung', 'vertrauen', 'team', 'entscheidung', 'mitarbeitende'] },
+    { id: 'fuehrung', name: 'Führung', b: ['führung', 'führungskr', 'führen!', 'leader', 'leadership', 'lead!', 'leading', 'chef', 'boss', 'vorgesetzt', 'manager', 'management', 'managing', 'ceo', 'geschäftsführ', 'unternehmensleitung', 'servant', 'bereichsleit', 'abteilungsleit', 'teamleit'], rel: ['macht', 'verantwortung', 'vertrauen', 'team', 'entscheidung', 'mitarbeitende'] },
     { id: 'macht', name: 'Macht & Einfluss', b: ['die macht', 'bedeutet macht', 'macht bedeutet', 'macht haben', 'macht hat', 'macht über', 'macht und', 'und macht', 'machtspiel', 'machtkampf', 'machtmissbrauch', 'machtgefälle', 'mächtig', 'einfluss', 'power!', 'hierarch', 'kontrolle', 'kontrollier', 'autorität', 'befehl', 'gehorsam'], rel: ['fuehrung', 'politik', 'freiheit'] },
     { id: 'mitarbeitende', name: 'Mitarbeitende', b: ['recruit', 'mitarbeiter', 'mitarbeitend', 'angestellt', 'belegschaft', 'employee', 'personal!', 'hr!', 'recruiting', 'bewerb', 'einstell', 'kündig', 'entlass'], rel: ['fuehrung', 'arbeitgeber', 'karriere'] },
     { id: 'team', name: 'Team', b: ['team', 'zusammenarbeit', 'zusammen arbeiten', 'collaborat', 'teamwork', 'mannschaft', 'crew!'], rel: ['kollegen', 'fuehrung', 'vertrauen', 'konflikt', 'agil'] },
@@ -144,4 +147,48 @@ const NETZ_KONZEPTE = [
     { id: 'sport', name: 'Sport & Wettkampf', b: ['sport', 'fußball', 'football', 'soccer', 'wm!', 'weltmeister', 'olympi', 'marathon', 'tennis', 'mannschaft', 'trainer', 'verein', 'fan!', 'fans', 'stadion', 'bundesliga', 'fc bayern', 'bayern', 'tour de france', 'radsport'], rel: ['gesundheit', 'team', 'neid'] },
 ];
 
-if (typeof module !== 'undefined') module.exports = NETZ_KONZEPTE;
+
+    // Umlaute falten, Länge bleibt gleich (wichtig für das Markieren der Treffer)
+    const falten = s => s.toLowerCase().replace(/[äàáâ]/g, 'a').replace(/[öòóô]/g, 'o').replace(/[üùúû]/g, 'u').replace(/ß/g, 's').replace(/[éèê]/g, 'e');
+    const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const ENDUNGEN = '(?:e|en|er|ern|es|s|n|st|t|te|ten|ung)?';
+
+    // Begriff → Regex-Fragment (auf gefaltetem Text)
+    function fragment(begriff) {
+        const voll = begriff.endsWith('!'), genau = begriff.endsWith('=');
+        const b = esc(falten(voll || genau ? begriff.slice(0, -1) : begriff)).replace(/ /g, '[\\s#-]*');
+        return voll ? b + ENDUNGEN + '(?!\\p{L})' : genau ? b + '(?!\\p{L})' : b;
+    }
+    const regexAus = (begriffe, flags = 'giu') => new RegExp('(?<!\\p{L})(?:' + begriffe.map(fragment).join('|') + ')', flags);
+
+    const NACH_ID = {};
+    LISTE.forEach(k => {
+        k.regex = regexAus(k.b, 'iu');
+        k.gewicht = k.gewicht || 1;
+        k.verwandt = new Set();
+        NACH_ID[k.id] = k;
+    });
+    // Verwandtschaften gelten in beide Richtungen
+    LISTE.forEach(k => (k.rel || []).forEach(r => {
+        if (!NACH_ID[r]) { console.warn('Unbekanntes Konzept in rel:', k.id, '→', r); return; }
+        if (r !== k.id) { k.verwandt.add(r); NACH_ID[r].verwandt.add(k.id); }
+    }));
+
+    // Text für die Konzepterkennung säubern: Links, Erwähnungen, Danksagungen, das Aufwachfrage-Präfix
+    // und Floskeln, die nichts über das Thema sagen
+    const saeubern = t => falten(t
+        .replace(/^#?(Aufwachfrage|WakeUpQuestion|BarelyAwakeQuestion|GetAwakeQuestion):?/i, '')
+        .replace(/https?:\/\/\S+/g, ' ')
+        .replace(/\[[^\]]*\]\([^)]*\)/g, ' ')
+        .replace(/@\w+/g, ' ')
+        .replace(/#?aufwachfrage\w*/gi, ' ')
+        .replace(/(in (der )?letzte[nr]? zeit|zur zeit|in dieser zeit|im übertragenen sinne?|(deiner|meiner|seiner|ihrer) meinung nach|am ende des tages)/gi, ' ')
+        .replace(/(danke für die frage an|danke an|thanks? for the|inspiriert durch|inspired by|die frage stammt|cc ).*$/gim, ' '));
+
+    // Konzepte (IDs), die in einem Fragetext vorkommen
+    const erkennen = text => { const t = saeubern(text); return LISTE.filter(k => k.regex.test(t)).map(k => k.id); };
+
+    return { liste: LISTE, konzept: id => NACH_ID[id], erkennen, falten, regexAus };
+})();
+
+if (typeof module !== 'undefined') module.exports = KONZEPTE;
