@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fragen-Chronik · Aufwachfrage</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+        --papier: #fbf8f3; --tinte: #17141f; --grau: #7a7385; --linie: #e7e1d7; --akzent: #ff4f3d; --violett: #6d4aff;
+        --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+        --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+        --kopf-h: 160px;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--papier); color: var(--tinte); -webkit-font-smoothing: antialiased; }
+
+    /* Kopf: bleibt beim Scrollen stehen */
+    .kopf { position: sticky; top: 0; z-index: 20; background: rgba(251,248,243,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--linie); padding: 12px clamp(14px, 3vw, 40px) 8px; }
+    .zeile { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .titel { display: flex; align-items: baseline; gap: 12px; margin-right: auto; }
+    .titel h1 { font-family: var(--serif); font-size: clamp(24px, 3vw, 34px); font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+    .titel h1 em { font-style: italic; color: var(--akzent); }
+    .titel .stand { font-size: 13px; color: var(--grau); }
+    .titel .stand b { color: var(--tinte); font-variant-numeric: tabular-nums; }
+    .zurueck { font-size: 12px; color: var(--grau); text-decoration: none; }
+    .suche { display: flex; align-items: center; flex: 1 1 320px; max-width: 520px; background: #fff; border: 1.5px solid var(--tinte); border-radius: 12px; padding: 0 4px 0 12px; }
+    .suche input { flex: 1; min-width: 0; font: inherit; font-size: 15px; border: 0; outline: 0; padding: 9px 6px; background: transparent; }
+    .knopf { font: inherit; font-size: 13px; font-weight: 650; border: 1.5px solid var(--tinte); background: #fff; color: var(--tinte); border-radius: 10px; padding: 8px 12px; cursor: pointer; white-space: nowrap; }
+    .knopf:hover { background: var(--tinte); color: #fff; }
+    .kats { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px;
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 50px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 50px), transparent); }
+    .kats button { flex: 0 0 auto; font: inherit; font-size: 12px; font-weight: 650; border: 1.5px solid var(--linie); background: #fff; border-radius: 999px; padding: 4px 10px 4px 8px; cursor: pointer; display: flex; align-items: center; gap: 6px; color: var(--tinte); }
+    .kats button i { width: 8px; height: 8px; border-radius: 50%; background: var(--k); }
+    .kats button small { color: var(--grau); font-weight: 500; font-variant-numeric: tabular-nums; }
+    .kats button:hover { border-color: var(--k); }
+    .kats button.aktiv { background: var(--k); border-color: var(--k); color: #fff; }
+    .kats button.aktiv small { color: rgba(255,255,255,.8); }
+    .treffer { font-size: 12px; color: var(--grau); min-height: 16px; margin-top: 2px; font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Layout: Tabelle + Kalender-Heatmap */
+    .rahmen { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: clamp(16px, 3vw, 40px); padding: 0 clamp(14px, 3vw, 40px) 60px; max-width: 1500px; margin: 0 auto; }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead th { position: sticky; top: var(--kopf-h); z-index: 5; background: var(--papier); text-align: left; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--grau); padding: 14px 10px 8px; border-bottom: 2px solid var(--tinte); }
+    td { padding: 12px 10px; vertical-align: top; border-bottom: 1px solid var(--linie); }
+
+    /* Jahres- und Monatstrenner */
+    tr.jahr td { padding: 38px 10px 6px; border-bottom: 0; }
+    tr.jahr .gross { font-family: var(--serif); font-size: clamp(56px, 8vw, 96px); font-weight: 700; line-height: .85; letter-spacing: -.04em;
+        background: linear-gradient(100deg, var(--tinte) 30%, var(--akzent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    tr.jahr .info { display: inline-block; margin-left: 14px; font-size: 13px; color: var(--grau); vertical-align: 12px; }
+    tr.jahr .info b { color: var(--tinte); }
+    tr.monat td { padding: 16px 10px 6px; border-bottom: 1px solid var(--tinte); font-size: 12px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    tr.monat td span { color: var(--grau); font-weight: 500; letter-spacing: .02em; text-transform: none; margin-left: 8px; }
+
+    /* Fragezeilen */
+    tr.f { transition: background .15s; }
+    tr.f:nth-child(even of .f) { background: rgba(23,20,31,.022); }
+    tr.f:hover { background: #fff; }
+    tr.f td:first-child { position: relative; }
+    tr.f td:first-child::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--k, transparent); opacity: .85; }
+    .nr { font-family: var(--mono); font-size: 12px; color: #b3abbd; white-space: nowrap; padding-left: 14px !important; width: 74px; font-variant-numeric: tabular-nums; }
+    .datum { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; width: 128px; color: var(--grau); }
+    .datum b { color: var(--tinte); font-weight: 600; }
+    .text { font-size: 16px; line-height: 1.42; font-weight: 550; letter-spacing: -.005em; white-space: pre-line; overflow-wrap: anywhere; }
+    .text .ht { color: var(--violett); font-weight: 650; }
+    .text .at { color: var(--grau); }
+    .text a.url { color: var(--grau); font-size: 13px; text-decoration: none; border-bottom: 1px dotted; }
+    .text mark { background: #fff35c; color: inherit; border-radius: 3px; padding: 0 2px; box-shadow: 0 0 0 1px #f2df00; }
+    .heute { display: inline-block; margin-left: 8px; font-size: 11px; font-weight: 700; color: #fff; background: var(--akzent); padding: 2px 7px; border-radius: 999px; vertical-align: 2px; white-space: nowrap; }
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; width: 210px; }
+    .tags button { font: inherit; font-size: 11px; font-weight: 650; color: color-mix(in srgb, var(--k) 72%, black); background: color-mix(in srgb, var(--k) 10%, white); border: 0; border-radius: 6px; padding: 3px 7px; cursor: pointer; text-align: left; }
+    .tags button:hover { background: var(--k); color: #fff; }
+    .disk { width: 92px; white-space: nowrap; }
+    .disk a { font-size: 12px; font-weight: 700; text-decoration: none; color: var(--tinte); border: 1.5px solid var(--linie); border-radius: 8px; padding: 4px 8px; display: inline-flex; gap: 5px; align-items: center; }
+    .disk a:hover { border-color: var(--tinte); }
+    .disk a.li::before { content: 'in'; font-size: 10px; background: #0a66c2; color: #fff; border-radius: 3px; padding: 0 3px; }
+    .disk a.tw::before { content: '𝕏'; font-size: 11px; }
+    tr.blitz { animation: blitz 2s ease-out; }
+    @keyframes blitz { 0%, 35% { background: #fff35c; } }
+    .leer { padding: 60px 10px; text-align: center; color: var(--grau); }
+
+    /* Kalender-Heatmap rechts: Jahre × Monate, Klick springt hin */
+    .karte { position: sticky; top: calc(var(--kopf-h) + 14px); align-self: start; margin-top: 14px; padding: 14px; background: #fff; border: 1px solid var(--linie); border-radius: 16px; }
+    .karte h2 { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--grau); margin-bottom: 10px; }
+    .karte .reihe { display: grid; grid-template-columns: 38px repeat(12, 1fr) 30px; gap: 3px; align-items: center; margin-bottom: 3px; }
+    .karte .reihe span { font-size: 11px; font-family: var(--mono); color: var(--grau); }
+    .karte .reihe small { font-size: 10px; color: #b3abbd; text-align: right; font-variant-numeric: tabular-nums; }
+    .karte .zelle { aspect-ratio: 1; border-radius: 3px; background: #f0ebe2; border: 0; padding: 0; cursor: pointer; }
+    .karte .zelle:disabled { cursor: default; }
+    .karte .zelle.hier { outline: 2px solid var(--tinte); outline-offset: 1px; }
+    .karte .monate { display: grid; grid-template-columns: 38px repeat(12, 1fr) 30px; gap: 3px; margin-bottom: 4px; }
+    .karte .monate span { font-size: 9px; color: #b3abbd; text-align: center; }
+    .karte .legende { display: flex; align-items: center; gap: 4px; margin-top: 10px; font-size: 10px; color: var(--grau); }
+    .karte .legende i { width: 11px; height: 11px; border-radius: 3px; }
+    .karte p { font-size: 12px; color: var(--grau); margin-top: 12px; line-height: 1.45; }
+
+    .springen { display: none; }
+
+    @media (max-width: 980px) {
+        .rahmen { grid-template-columns: 1fr; }
+        .karte { display: none; }
+        .springen { display: block; font: inherit; font-size: 13px; font-weight: 650; border: 1.5px solid var(--tinte); border-radius: 10px; padding: 7px 8px; background: #fff; }
+        .tags { width: 160px; }
+    }
+    /* Handy: Zeilen werden zu kompakten Tabellenblöcken (Datum | Nr oben, Frage, Tags) */
+    @media (max-width: 700px) {
+        .titel .stand { display: none; }
+        .suche { max-width: none; }
+        thead { display: none; }
+        tr.f { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; padding: 12px 2px 12px 12px; border-bottom: 1px solid var(--linie); position: relative; }
+        tr.f td { border: 0; padding: 0; }
+        tr.f td:first-child::before { display: none; }
+        tr.f::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: var(--k, transparent); }
+        .datum { order: 1; width: auto; }
+        .tagzelle { order: 5; grid-column: 1 / -1; }
+        .nr { order: 2; width: auto; padding-left: 0 !important; }
+        .disk { order: 3; width: auto; justify-self: end; }
+        .text { order: 4; grid-column: 1 / -1; font-size: 15.5px; }
+        .tags { width: auto; }
+        .kopf { padding-top: 10px; }
+        .zeile { gap: 8px; }
+        .titel { flex: 1 1 100%; }
+        .springen { order: 2; }
+        .suche { flex: 1 1 0; min-width: 0; order: 3; }
+        .suche input { width: 100%; }
+        .knopf { order: 4; padding: 8px 10px; }
+        .knopf .lang { display: none; }
+        .springen { padding: 6px; }
+        tr.jahr, tr.monat { display: block; }
+        tr.jahr td, tr.monat td { display: block; }
+        tr.jahr td { padding-top: 26px; }
+    }
+</style>
+</head>
+<body>
+    <header class="kopf" id="kopf">
+        <div class="zeile">
+            <div class="titel">
+                <h1>Fragen-<em>Chronik</em></h1>
+                <span class="stand"><b id="anzahl">0</b> Aufwachfragen · <span id="spanne"></span></span>
+                <a class="zurueck" href="index.html">← Konzepte</a>
+            </div>
+            <form class="suche" id="suche" role="search">
+                <span aria-hidden="true">⌕</span>
+                <input id="q" type="search" placeholder="Suchen – z. B. Führung, Mut, Kaffee …" autocomplete="off">
+            </form>
+            <select class="springen" id="springen" aria-label="Zu Jahr springen"></select>
+            <button class="knopf" id="sortieren" type="button" title="Reihenfolge umdrehen"><span id="pfeil">↓</span><span class="lang" id="sortText"> Neueste zuerst</span></button>
+            <button class="knopf" id="zufall" type="button" title="Zufällige Frage">🎲<span class="lang"> Zufall</span></button>
+        </div>
+        <nav class="kats" id="kats" aria-label="Kategorien"></nav>
+        <div class="treffer" id="treffer"></div>
+    </header>
+
+    <div class="rahmen">
+        <main>
+            <table>
+                <thead><tr><th>Nr.</th><th>Datum</th><th>Aufwachfrage</th><th>Kategorien</th><th>Diskussion</th></tr></thead>
+                <tbody id="zeilen"><tr><td colspan="5" class="leer">Die Chronik wird aufgeschlagen …</td></tr></tbody>
+            </table>
+        </main>
+        <aside class="karte" id="karte" aria-label="Kalender">
+            <h2>Fragen pro Monat</h2>
+            <div class="monate" id="monatsKopf"></div>
+            <div id="heatmap"></div>
+            <div class="legende">weniger <i style="background:#f0ebe2"></i><i style="background:#ffd3c9"></i><i style="background:#ff9a85"></i><i style="background:#ff4f3d"></i><i style="background:#b8261a"></i> mehr</div>
+            <p>Klick auf ein Kästchen springt zum Monat. Die Farben folgen der Suche und dem Kategorie-Filter.</p>
+        </aside>
+    </div>
+
+<script src="daten.js"></script>
+<script src="kategorien.js"></script>
+<script>
+(() => {
+    const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+    const WOCHENTAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+    const tbody = document.getElementById('zeilen');
+    let fragen = [], jahre = [], filter = null, aktiveKat = null, neuesteZuerst = true, sichtbar = [];
+    const heute = new Date();
+
+    // Kopfhöhe für die klebende Tabellenüberschrift merken
+    new ResizeObserver(() => document.documentElement.style.setProperty('--kopf-h', document.getElementById('kopf').offsetHeight + 'px')).observe(document.getElementById('kopf'));
+
+    // Ein Textstück anhängen, Suchtreffer darin markieren (Positionen aus dem gefalteten Text, gleiche Länge)
+    function mitMarkierung(el, stueck) {
+        if (!filter || !filter.regex) { el.append(stueck); return; }
+        const gefaltet = KAT.falten(stueck);
+        let pos = 0;
+        filter.regex.lastIndex = 0;
+        for (const m of gefaltet.matchAll(filter.regex)) {
+            if (!m[0]) continue;
+            el.append(stueck.slice(pos, m.index));
+            const mk = document.createElement('mark'); mk.textContent = stueck.slice(m.index, m.index + m[0].length); el.appendChild(mk);
+            pos = m.index + m[0].length;
+        }
+        el.append(stueck.slice(pos));
+    }
+
+    // Fragetext mit hervorgehobenen #Hashtags, @Erwähnungen und gekürzten Links
+    function textZelle(f) {
+        const td = document.createElement('td'); td.className = 'text';
+        const teile = f.text.split(/(#[\p{L}\d_]+|@[\w]+|https?:\/\/\S+|\[https?:\/\/[^\]]+\]\([^)]*\))/u);
+        teile.forEach((t, i) => {
+            if (!t) return;
+            if (i % 2 === 0) { mitMarkierung(td, t); return; }
+            if (t.startsWith('#') || t.startsWith('@')) {
+                const sp = document.createElement('span'); sp.className = t[0] === '#' ? 'ht' : 'at';
+                mitMarkierung(sp, t); td.appendChild(sp);
+            } else {
+                const url = (t.match(/https?:\/\/[^\])\s]+/) || [t])[0];
+                const a = document.createElement('a'); a.className = 'url'; a.href = url; a.target = '_blank'; a.rel = 'noopener';
+                a.textContent = '↗ Link'; td.appendChild(a);
+            }
+        });
+        if (f.tag === heute.getDate() && f.monat === heute.getMonth() + 1 && f.jahr < heute.getFullYear()) {
+            const h = document.createElement('span'); h.className = 'heute';
+            const n = heute.getFullYear() - f.jahr;
+            h.textContent = `heute vor ${n} ${n === 1 ? 'Jahr' : 'Jahren'}`;
+            td.appendChild(h);
+        }
+        return td;
+    }
+
+    function zeile(f) {
+        const tr = document.createElement('tr'); tr.className = 'f'; tr.id = 'f' + f.nr;
+        const haupt = f.kategorien[0];
+        if (haupt) tr.style.setProperty('--k', KAT.kategorie(haupt).farbe);
+        const nr = document.createElement('td'); nr.className = 'nr'; nr.textContent = '#' + AWF.zahl(f.nr + 1);
+        const d = document.createElement('td'); d.className = 'datum';
+        const wt = WOCHENTAGE[new Date(f.zeit).getDay()];
+        d.append(wt + ' ');
+        const b = document.createElement('b'); b.textContent = f.datum; d.appendChild(b);
+        const tags = document.createElement('td'); tags.className = 'tagzelle';
+        const tw = document.createElement('div'); tw.className = 'tags';
+        f.kategorien.forEach(id => {
+            const k = KAT.kategorie(id);
+            const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = k.name; bt.style.setProperty('--k', k.farbe);
+            bt.addEventListener('click', () => kategorieWaehlen(id));
+            tw.appendChild(bt);
+        });
+        tags.appendChild(tw);
+        const disk = document.createElement('td'); disk.className = 'disk';
+        if (f.thread) {
+            const a = document.createElement('a'); a.href = f.thread.url; a.target = '_blank'; a.rel = 'noopener';
+            a.className = f.thread.label === 'LinkedIn' ? 'li' : 'tw'; a.textContent = 'Antworten';
+            disk.appendChild(a);
+        }
+        tr.append(nr, d, textZelle(f), tags, disk);
+        return tr;
+    }
+
+    function trenner(klasse, id, inhalt) {
+        const tr = document.createElement('tr'); tr.className = klasse; if (id) tr.id = id;
+        const td = document.createElement('td'); td.colSpan = 5;
+        inhalt(td); tr.appendChild(td);
+        return tr;
+    }
+
+    // Tabelle neu aufbauen: chronologisch, mit Jahres- und Monatstrennern
+    function bauen() {
+        sichtbar = fragen.filter(f => !filter || filter.passt(f));
+        const reihe = neuesteZuerst ? [...sichtbar].reverse() : sichtbar;
+        const frag = document.createDocumentFragment();
+        let jahr = null, monat = null;
+        for (const f of reihe) {
+            if (f.jahr !== jahr) {
+                jahr = f.jahr; monat = null;
+                const imJahr = sichtbar.filter(q => q.jahr === jahr).length;
+                const gesamt = fragen.filter(q => q.jahr === jahr).length;
+                frag.appendChild(trenner('jahr', 'j' + jahr, td => {
+                    const g = document.createElement('span'); g.className = 'gross'; g.textContent = jahr;
+                    const i = document.createElement('span'); i.className = 'info';
+                    const bb = document.createElement('b'); bb.textContent = AWF.zahl(imJahr);
+                    i.append(bb, filter ? ` von ${gesamt} Fragen` : ' Fragen');
+                    td.append(g, i);
+                }));
+            }
+            if (f.monat !== monat) {
+                monat = f.monat;
+                const n = sichtbar.filter(q => q.jahr === jahr && q.monat === monat).length;
+                frag.appendChild(trenner('monat', `m${jahr}-${monat}`, td => {
+                    td.append(MONATE[monat - 1]);
+                    const s = document.createElement('span'); s.textContent = `${n} ${n === 1 ? 'Frage' : 'Fragen'}`; td.appendChild(s);
+                }));
+            }
+            frag.appendChild(zeile(f));
+        }
+        tbody.textContent = '';
+        if (!sichtbar.length) {
+            tbody.appendChild(trenner('', null, td => { td.className = 'leer'; td.textContent = 'Keine Frage gefunden – probier ein anderes Wort oder eine andere Kategorie.'; }));
+        } else tbody.appendChild(frag);
+
+        // Trefferzeile
+        const tr = document.getElementById('treffer');
+        if (!filter) tr.textContent = '';
+        else if (aktiveKat) tr.textContent = `${AWF.zahl(sichtbar.length)} Fragen in „${KAT.kategorie(aktiveKat).name}“`;
+        else tr.textContent = `${AWF.zahl(sichtbar.length)} Fragen zu „${document.getElementById('q').value.trim()}“` +
+            (filter.auch.length ? ` · auch gesucht: ${filter.auch.slice(0, 8).join(', ')}${filter.auch.length > 8 ? ' …' : ''}` : '');
+        AWF.hochzaehlen(document.getElementById('anzahl'), sichtbar.length, 500);
+        heatmapBauen();
+        springenBauen();
+        beobachten();
+    }
+
+    // Kalender-Heatmap (Jahre × Monate)
+    function heatmapBauen() {
+        const hm = document.getElementById('heatmap'); hm.textContent = '';
+        const zaehlung = {};
+        sichtbar.forEach(f => { const k = f.jahr + '-' + f.monat; zaehlung[k] = (zaehlung[k] || 0) + 1; });
+        const max = Math.max(1, ...Object.values(zaehlung));
+        const farbe = n => !n ? '#f0ebe2' : n / max < .25 ? '#ffd3c9' : n / max < .5 ? '#ff9a85' : n / max < .8 ? '#ff4f3d' : '#b8261a';
+        const alleJahre = [];
+        for (let j = jahre[0]; j <= jahre[jahre.length - 1]; j++) alleJahre.push(j);
+        (neuesteZuerst ? alleJahre.reverse() : alleJahre).forEach(j => {
+            const r = document.createElement('div'); r.className = 'reihe';
+            const s = document.createElement('span'); s.textContent = j; r.appendChild(s);
+            let summe = 0;
+            for (let m = 1; m <= 12; m++) {
+                const n = zaehlung[j + '-' + m] || 0; summe += n;
+                const z = document.createElement('button'); z.className = 'zelle'; z.type = 'button';
+                z.style.background = farbe(n); z.dataset.ziel = `m${j}-${m}`;
+                z.title = `${MONATE[m - 1]} ${j}: ${n} ${n === 1 ? 'Frage' : 'Fragen'}`;
+                z.disabled = !n;
+                z.addEventListener('click', () => document.getElementById(z.dataset.ziel)?.scrollIntoView({ block: 'start' }));
+                r.appendChild(z);
+            }
+            const sm = document.createElement('small'); sm.textContent = summe || '–'; r.appendChild(sm);
+            document.getElementById('heatmap').appendChild(r);
+        });
+    }
+
+    // Aktuell sichtbaren Monat in der Heatmap markieren
+    let beobachter;
+    function beobachten() {
+        beobachter?.disconnect();
+        beobachter = new IntersectionObserver(eintraege => {
+            const oben = eintraege.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+            if (!oben) return;
+            document.querySelectorAll('.zelle.hier').forEach(z => z.classList.remove('hier'));
+            document.querySelector(`.zelle[data-ziel="${oben.target.id}"]`)?.classList.add('hier');
+        }, { rootMargin: '-30% 0px -60% 0px' });
+        document.querySelectorAll('tr.monat').forEach(tr => beobachter.observe(tr));
+    }
+
+    function springenBauen() {
+        const sel = document.getElementById('springen'); sel.textContent = '';
+        const o = document.createElement('option'); o.textContent = 'Jahr …'; o.value = ''; sel.appendChild(o);
+        [...new Set(sichtbar.map(f => f.jahr))].sort((a, b) => neuesteZuerst ? b - a : a - b).forEach(j => {
+            const op = document.createElement('option'); op.value = j; op.textContent = j; sel.appendChild(op);
+        });
+    }
+
+    function kategorieWaehlen(id) {
+        aktiveKat = aktiveKat === id ? null : id;
+        document.getElementById('q').value = '';
+        filter = aktiveKat ? KAT.kategorieFilter(aktiveKat) : null;
+        document.querySelectorAll('#kats button').forEach(b => b.classList.toggle('aktiv', b.dataset.id === aktiveKat));
+        bauen();
+        window.scrollTo({ top: 0 });
+    }
+
+    function suchen(text) {
+        aktiveKat = null;
+        document.querySelectorAll('#kats button').forEach(b => b.classList.remove('aktiv'));
+        filter = text.trim().length >= 2 ? KAT.suche(text) : null;
+        bauen();
+    }
+
+    // Eingaben
+    let entprellen;
+    document.getElementById('q').addEventListener('input', e => { clearTimeout(entprellen); entprellen = setTimeout(() => suchen(e.target.value), 300); });
+    document.getElementById('suche').addEventListener('submit', e => { e.preventDefault(); suchen(document.getElementById('q').value); });
+    document.getElementById('sortieren').addEventListener('click', e => {
+        neuesteZuerst = !neuesteZuerst;
+        document.getElementById('pfeil').textContent = neuesteZuerst ? '↓' : '↑';
+        document.getElementById('sortText').textContent = neuesteZuerst ? ' Neueste zuerst' : ' Älteste zuerst';
+        bauen(); window.scrollTo({ top: 0 });
+    });
+    document.getElementById('zufall').addEventListener('click', () => {
+        if (!sichtbar.length) return;
+        const tr = document.getElementById('f' + AWF.zufall(sichtbar).nr);
+        tr.scrollIntoView({ block: 'center' });
+        tr.classList.remove('blitz'); void tr.offsetWidth; tr.classList.add('blitz');
+    });
+    document.getElementById('springen').addEventListener('change', e => {
+        if (e.target.value) document.getElementById('j' + e.target.value)?.scrollIntoView({ block: 'start' });
+        e.target.value = '';
+    });
+    const kats = document.getElementById('kats');
+    kats.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { kats.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+
+    AWF.laden().then(daten => {
+        fragen = KAT.zuordnen(daten);
+        jahre = [...new Set(fragen.map(f => f.jahr))].sort((a, b) => a - b);
+        document.getElementById('spanne').textContent = `${MONATE[fragen[0].monat - 1]} ${jahre[0]} bis heute`;
+        const mk = document.getElementById('monatsKopf');
+        mk.appendChild(document.createElement('span'));
+        'JFMAMJJASOND'.split('').forEach(b => { const s = document.createElement('span'); s.textContent = b; mk.appendChild(s); });
+        mk.appendChild(document.createElement('span'));
+        KAT.top(20).forEach(k => {
+            const b = document.createElement('button'); b.type = 'button'; b.dataset.id = k.id; b.style.setProperty('--k', k.farbe);
+            const i = document.createElement('i');
+            const sm = document.createElement('small'); sm.textContent = k.anzahl;
+            b.append(i, k.name, sm);
+            b.addEventListener('click', () => kategorieWaehlen(k.id));
+            kats.appendChild(b);
+        });
+        bauen();
+    }).catch(err => {
+        console.error(err);
+        tbody.innerHTML = '<tr><td colspan="5" class="leer">Die Aufwachfragen konnten gerade nicht geladen werden. Bitte später noch einmal versuchen.</td></tr>';
+    });
+})();
+</script>
+</body>
+</html>
