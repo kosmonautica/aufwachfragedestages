@@ -66,6 +66,27 @@
 - **Version display:** Version number in bottom right corner (same as index page)
 - **Important:** Questions must be displayed in their exact original wording without any translation or modification
 
+### 2.4 Entdecken – five views of all questions
+- **Description:** A sub-site in the folder `entdecken/` with five alternative ways to browse all wake-up questions. All views load the questions live from the same GitHub source.
+- **Overview page** (`entdecken/index.html`):
+  - Header link "← Zurück zur Aufwachfrage" to https://www.aufwachfrage.de
+  - Title "Fünf Wege durch alle Aufwachfragen", short intro with the live number of questions
+  - Cards in this order: Fragen-Kosmos, Archiv der Aufwachfrage, Fragen-Express, Gedanken-Netz, Gedankenblasen
+  - Footer: "Autor: Udo Wiegärtner · Quelle: www.aufwachfrage.de"
+- **Views:**
+  - `kosmos.html` – Fragen-Kosmos: spiral galaxy, one star per question (oldest inside); zoom, search, filter by category and year
+  - `archiv.html` – Archiv der Aufwachfrage: chronological table with year/month separators, category tags, thread links, calendar heatmap, search and category filter
+  - `express.html` – Fragen-Express: horizontally moving lanes per year or per topic; lanes can be dragged with the mouse; a vertical line marks where a lane starts over
+  - `netz.html` – Gedanken-Netz: graph of related questions grouped into "Gedankenwelten"; clicking a question opens a focus view of its related questions; switching to a related question highlights newly added ones
+  - `gedankenblasen.html` – Gedankenblasen: questions rise as bubbles; filter by category
+- **Common elements (all views):**
+  - Navigation bar at the top: "← Alle Ansichten" (to the overview page) and "Zur aufwachfrage.de" (to https://www.aufwachfrage.de), identical on all views
+  - The same 20 categories (plus "Querbeet" for uncategorised questions), assigned automatically via a concept database (`konzepte.js`, `kategorien.js`) without any AI service
+  - Fuzzy search with synonyms and typo tolerance; all additionally searched terms are listed ("auch gesucht: …"), collapsed behind "+N" on small screens
+  - Whenever a search or filter is active, a clearly visible button resets it ("Suche löschen" / "Kategorie-Filter aufheben" / "Filter aufheben")
+  - Mobile and desktop are equally supported
+- **Important:** Questions are displayed in their original wording
+
 ## 3. Technical Requirements
 
 ### Languages
@@ -86,6 +107,10 @@
   - `historylane.js` (history-lane page logic)
 - Testing:
   - `test.html` (unit tests for all functionality)
+- Entdecken views (`entdecken/`):
+  - `index.html` (overview), `kosmos.html`, `archiv.html`, `express.html`, `netz.html`, `gedankenblasen.html`
+  - `gemeinsam.css` (navigation bar and reset button shared by all views)
+  - `daten.js` (loading and parsing), `konzepte.js` (concept database), `kategorien.js` (categories and search), `netz-analyse.js` (similarity graph for `netz.html`)
 - Shared styling via `style.css` for consistent design
 
 ### Interfaces
@@ -95,7 +120,7 @@
 - Thread link (third column, Markdown link like `[LinkedIn](url)`, `[Twitter](url)` or `[Twitter URL](url)`): shown on both pages in its own line below the question, small font, link text "LinkedIn" (linkedin.com / lnkd.in) or "Twitter" (all others), opens in a new tab. Only http(s) URLs are accepted; the typo "hhttps://" is repaired. No link shown if the column is empty or invalid
 
 ### Deployment
-- FTP upload to web hosting
+- FTP upload to web hosting, including the complete folder `entdecken/`
 - No build steps required
 
 ### Versioning
@@ -221,6 +246,11 @@ Light theme based on www.aufwachfrage.de:
     - Navigation back to index page works
   - Responsive design on mobile viewport (including navigation links)
   - Error handling (network failures)
+  - Entdecken views (desktop and mobile):
+    - Every view loads without console errors and shows all questions
+    - Navigation bar links lead to the overview page and to www.aufwachfrage.de
+    - Search and category filter work; the reset button appears and restores all questions
+    - "auch gesucht" lists all additional terms
 
 ### Documentation
 - README.md with deployment instructions (FTP upload)

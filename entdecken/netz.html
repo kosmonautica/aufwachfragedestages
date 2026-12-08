@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" translate="no">
 <head>
 <meta charset="UTF-8">
+<meta name="description" content="Das Gedanken-Netz der Aufwachfragen: inhaltlich verwandte Fragen sind miteinander verbunden.">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Gedanken-Netz · Aufwachfrage</title>
+<link rel="stylesheet" href="gemeinsam.css">
 <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { height: 100%; overflow: hidden; }
@@ -15,8 +18,14 @@
     .glas { background: rgba(32, 32, 36, .82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; }
 
     /* Kopf */
-    .kopf { position: fixed; top: 14px; left: 14px; right: 14px; display: flex; gap: 10px; align-items: flex-start; pointer-events: none; z-index: 8; }
+    .kopf { position: fixed; top: calc(var(--navi-h) + 4px); left: 14px; right: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; pointer-events: none; z-index: 8; }
     .kopf > * { pointer-events: auto; }
+    .kopf > .filter-zeile { flex: 1 1 100%; display: flex; justify-content: center; pointer-events: none; }
+    .kopf > .filter-zeile:empty { display: none; }
+    .filter-zeile .filter-weg { pointer-events: auto; }
+    .kopf > .filter-zeile { flex-direction: column; align-items: center; gap: 6px; }
+    .such-info { pointer-events: auto; max-width: min(720px, 100%); padding: 6px 12px; font-size: 12px; line-height: 1.5; color: #b4b4be; text-align: center; }
+    body.lokal-an .filter-zeile { display: none; }
     .titel { padding: 12px 16px; }
     .titel h1 { font-size: 15px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
     .titel h1::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #a78bfa; box-shadow: 0 0 12px #a78bfa; }
@@ -28,7 +37,6 @@
     .suche span { color: #7c7c85; margin-right: 8px; }
     .knopf { height: 44px; padding: 0 14px; font: inherit; font-size: 13px; font-weight: 600; color: #dcddde; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap; text-decoration: none; }
     .knopf:hover { color: #fff; border-color: rgba(255,255,255,.2); }
-    .knopf.an { background: rgba(255, 196, 70, .16); border-color: rgba(255, 196, 70, .55); color: #ffd36e; }
 
     /* Gruppen-Legende */
     .gruppen { position: fixed; left: 14px; bottom: 14px; width: 270px; max-height: 40vh; display: flex; flex-direction: column; z-index: 5; overflow: hidden; transition: opacity .3s; }
@@ -54,36 +62,35 @@
              background: radial-gradient(ellipse at center, rgba(22,22,24,.55), rgba(22,22,24,.88) 70%); }
     body.lokal-an .lokal { opacity: 1; pointer-events: auto; }
     .flaeche { position: relative; width: 100%; }
-    .linien { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+    .linien { position: absolute; z-index: 0; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
     .linien line { stroke-linecap: round; transition: opacity .4s; }
 
-    .box { position: absolute; left: 0; top: 0; transition: transform .7s cubic-bezier(.2,.85,.25,1), opacity .45s; will-change: transform; }
+    .box { position: absolute; z-index: 1; left: 0; top: 0; transition: transform .7s cubic-bezier(.2,.85,.25,1), opacity .45s; will-change: transform; }
     .box.neu { opacity: 0; }
     .box.weg { opacity: 0; pointer-events: none; }
     .box .schwebe { animation: schweben var(--dauer, 7s) ease-in-out infinite alternate; animation-delay: var(--verzug, 0s); }
     @keyframes schweben { from { transform: translate(-4px, -3px); } to { transform: translate(4px, 4px); } }
     .karte {
-        border-radius: 16px; padding: 13px 15px 12px; background: rgba(34, 34, 40, .96); border: 1px solid rgba(255,255,255,.09);
+        border-radius: 16px; padding: 13px 15px 12px; background: #222228; border: 1px solid rgba(255,255,255,.09);
         box-shadow: 0 12px 30px rgba(0,0,0,.35); cursor: pointer; transition: border-color .2s, background .2s, box-shadow .2s;
     }
     .nachbar .karte { border-left: 3px solid var(--f); }
-    .nachbar .karte:hover { background: rgba(44, 44, 52, .98); border-color: var(--f); box-shadow: 0 14px 36px rgba(0,0,0,.45), 0 0 0 1px var(--f); }
+    .nachbar .karte:hover { background: #2c2c34; border-color: var(--f); box-shadow: 0 14px 36px rgba(0,0,0,.45), 0 0 0 1px var(--f); }
     .karte .text { font-size: 14px; line-height: 1.38; color: #ececf0; white-space: pre-line; overflow-wrap: anywhere; }
     .karte .fuss { margin-top: 8px; font-size: 11px; color: #8a8a94; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .karte .fuss b { color: #ffd36e; font-weight: 600; }
     .karte .weiter { color: var(--f); font-weight: 700; white-space: nowrap; }
-    .karte .echo { color: #ffd36e; }
 
     /* Beim Wechsel auf eine Satellitenfrage: neu hinzugekommene Fragen hervorheben, bekannte zurücknehmen */
     .box.frisch .karte { border-color: #ffd36e; box-shadow: 0 0 0 1.5px #ffd36e, 0 0 26px rgba(255,211,110,.28), 0 12px 30px rgba(0,0,0,.35); animation: aufleuchten 1.8s ease-out; }
     @keyframes aufleuchten { 0% { box-shadow: 0 0 0 1.5px #ffd36e, 0 0 0 14px rgba(255,211,110,.0), 0 12px 30px rgba(0,0,0,.35); }
                              25% { box-shadow: 0 0 0 1.5px #ffd36e, 0 0 0 10px rgba(255,211,110,.35), 0 12px 30px rgba(0,0,0,.35); } }
-    .box.bekannt .schwebe { opacity: .55; transition: opacity .5s; }
-    .box.bekannt:hover .schwebe { opacity: 1; }
+    .box.bekannt .karte { filter: brightness(.62) saturate(.7); transition: filter .5s, border-color .2s, background .2s, box-shadow .2s; }
+    .box.bekannt:hover .karte { filter: none; }
     .zentrum .neu-info { color: #ffd36e; font-weight: 650; }
     .karte .marke { display: inline-block; margin-bottom: 7px; font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; color: #1b1b21; background: #ffd36e; }
     .karte .marke.vorher { color: #b4b4be; background: transparent; border: 1px solid rgba(255,255,255,.22); }
-    .zentrum .karte { cursor: default; padding: 18px 20px 16px; border: 1.5px solid var(--f); background: rgba(30, 30, 36, .98);
+    .zentrum .karte { cursor: default; padding: 18px 20px 16px; border: 1.5px solid var(--f); background: #1e1e24;
                       box-shadow: 0 0 0 6px color-mix(in srgb, var(--f) 14%, transparent), 0 24px 60px rgba(0,0,0,.5); }
     .zentrum .text { font-size: 19px; line-height: 1.32; font-weight: 650; color: #fff; }
     .zentrum .gruppe { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--f); margin-bottom: 8px; }
@@ -105,7 +112,7 @@
     .pfad .zu { font: inherit; font-size: 12px; font-weight: 600; color: #dcddde; background: rgba(255,255,255,.08); border: 0; border-radius: 999px; padding: 7px 12px; cursor: pointer; white-space: nowrap; margin-left: 6px; }
 
     .tipp { position: fixed; z-index: 4; pointer-events: none; max-width: 300px; padding: 10px 13px; font-size: 13px; line-height: 1.38; color: #fff; opacity: 0; transition: opacity .3s ease; white-space: pre-line; }
-    .erklaerung { position: fixed; z-index: 9; top: 72px; left: 14px; width: min(440px, calc(100vw - 28px)); padding: 18px 20px; font-size: 13px; line-height: 1.55; color: #c4c4cc; display: none; }
+    .erklaerung { position: fixed; z-index: 9; top: calc(var(--navi-h) + 62px); left: 14px; width: min(440px, calc(100vw - 28px)); padding: 18px 20px; font-size: 13px; line-height: 1.55; color: #c4c4cc; display: none; }
     .erklaerung.offen { display: block; }
     .erklaerung b { color: #fff; }
     .erklaerung ol { padding-left: 18px; margin-top: 8px; }
@@ -126,12 +133,16 @@
         .zentrum .text { font-size: 17px; }
         .karte .text { font-size: 13.5px; }
         .pfad .label { display: none; }
-        .erklaerung { top: 130px; }
+        .erklaerung { top: calc(var(--navi-h) + 116px); }
     }
     @media (prefers-reduced-motion: reduce) { .box .schwebe { animation: none; } }
 </style>
 </head>
 <body>
+    <nav class="navi dunkel fest" aria-label="Navigation">
+        <a class="navi-zurueck" href="index.html"><span class="pfeil" aria-hidden="true">←</span> Alle Ansichten</a>
+        <a class="navi-haupt" href="https://www.aufwachfrage.de"><span class="lang">Zur</span><b>aufwachfrage.de</b></a>
+    </nav>
     <canvas id="netz"></canvas>
     <div class="status" id="status">Fragen werden analysiert und vernetzt …</div>
 
@@ -141,10 +152,8 @@
             <p><b id="nFragen">–</b> Fragen · <b id="nKanten">–</b> Verbindungen · <b id="nGruppen">–</b> Gedankenwelten</p>
         </div>
         <label class="suche glas"><span>⌕</span><input id="suche" type="search" placeholder="Suchen, z. B. Führung, Mut …" autocomplete="off"></label>
-        <button class="knopf glas" id="echo" title="Verbindungen zwischen Fragen, die mindestens 3 Jahre auseinanderliegen">✦ <span class="lang">Echos durch die Zeit</span></button>
-        <button class="knopf glas" id="zufall" title="Zufällige Frage">🎲 <span class="lang">Zufall</span></button>
         <button class="knopf glas" id="wie" title="Wie entsteht das Netz?">?</button>
-        <a class="knopf glas" href="index.html" title="Zur Konzeptübersicht">←</a>
+        <div class="filter-zeile" id="filterZeile"></div>
     </div>
 
     <div class="erklaerung glas" id="erklaerung">
@@ -198,7 +207,7 @@
     let B = 0, H = 0, dpr = 1;
     const kamera = { x: 0, y: 0, k: .35 };
     let alpha = 1;                    // "Temperatur" der Simulation
-    let schwebe = null, gruppenFokus = null, suchTreffer = null, echoModus = false, katFokus = null;
+    let schwebe = null, gruppenFokus = null, suchTreffer = null, suchAuch = [], katFokus = null;
     let kameraFlug = null, zoomZiel = null;
     // Weiche Übergänge: Hover blendet ein/aus statt hart umzuschalten
     let hoverT = 0, hoverKnoten = null, dtSek = 0, letzteZeit = performance.now();
@@ -238,7 +247,6 @@
         });
         kanten = netz.kanten.map(e => ({
             ...e,
-            echo: Math.abs(fragen[e.a].jahr - fragen[e.b].jahr) >= 3,
             intern: netz.cluster[e.a] >= 0 && netz.cluster[e.a] === netz.cluster[e.b]
         }));
     }
@@ -359,8 +367,7 @@
             const a = knoten[e.a], b = knoten[e.b];
             const amHover = hoverKnoten && (e.a === hoverKnoten.i || e.b === hoverKnoten.i) ? hoverT : 0;
             let farbe = 'rgba(160,160,175,', al = 0;
-            if (echoModus) { if (e.echo) { farbe = 'rgba(255,200,90,'; al = .5; } }
-            else if (e.intern) al = .11;
+            if (e.intern) al = .11;
             al *= .25 + .75 * Math.min(a.an, b.an);
             if (al < .004 && amHover < .01) continue;
             const [x1, y1] = knotenBild(a), [x2, y2] = knotenBild(b);
@@ -537,7 +544,6 @@
             const links = document.createElement('span');
             links.append(f.datum + ' · über ');
             const b = document.createElement('b'); b.textContent = kante.begriffe.map(netz.lesbar).join(', '); links.appendChild(b);
-            if (kante.echo) { const s = document.createElement('span'); s.className = 'echo'; s.textContent = ' · ✦ Echo'; links.appendChild(s); }
             const weiter = document.createElement('span'); weiter.className = 'weiter';
             const n = netz.adj[i].length - 1;
             weiter.textContent = n > 0 ? `→ ${n} weitere` : '';
@@ -555,7 +561,7 @@
     function lokalLayout() {
         const i = fokus;
         const mobil = B < 720;
-        const kopfUnten = document.getElementById('kopf').getBoundingClientRect().bottom + 14;
+        const kopfUnten = Math.max(document.getElementById('kopf').getBoundingClientRect().bottom, document.querySelector('.navi').getBoundingClientRect().bottom) + 14;
         const pfadHoehe = 64;
         const alleNb = sortierteNachbarn(i);
         const sichtbar = alleNb.slice(seite * PRO_SEITE, seite * PRO_SEITE + PRO_SEITE);
@@ -724,6 +730,34 @@
         fliegeZu(a.x, a.y, Math.max(1, kamera.k));
     }
 
+    // ---------- Aktive Filter anzeigen und zurücksetzen ----------
+    function filterZeigen() {
+        const ort = document.getElementById('filterZeile');
+        ort.textContent = '';
+        const q = document.getElementById('suche').value.trim();
+        const was = katFokus ? `Kategorie „${KAT.kategorie(katFokus).name}“`
+            : gruppenFokus !== null ? `Gedankenwelt „${netz.gruppen[gruppenFokus].name}“`
+            : suchTreffer ? `Suche „${q}“ · ${suchTreffer.size} Treffer` : null;
+        if (!was) return;
+        const weg = document.createElement('button'); weg.type = 'button'; weg.className = 'filter-weg';
+        weg.innerHTML = '<b>×</b>';
+        weg.append(`${was} aufheben`);
+        weg.addEventListener('click', alleFilterWeg);
+        ort.appendChild(weg);
+        if (suchTreffer && !katFokus && gruppenFokus === null && suchAuch.length) {
+            const info = document.createElement('div'); info.className = 'such-info glas';
+            info.appendChild(KAT.auchGesucht(suchAuch));
+            ort.appendChild(info);
+        }
+    }
+    function alleFilterWeg() {
+        katFokus = null; gruppenFokus = null; suchTreffer = null; suchAuch = [];
+        document.getElementById('suche').value = '';
+        document.querySelectorAll('#gruppenListe li, #kategorienListe li').forEach(li => li.classList.remove('aktiv'));
+        filterZeigen();
+        const z = alles(); fliegeZu(z.x, z.y, z.k);
+    }
+
     // ---------- Gruppen ----------
     // Dieselben 20 Kategorien wie in allen Konzepten: hebt die Fragen quer über alle Gedankenwelten hervor
     function kategorieWaehlen(id) {
@@ -732,6 +766,7 @@
         document.querySelectorAll('#gruppenListe li').forEach(li => li.classList.remove('aktiv'));
         document.querySelectorAll('#kategorienListe li').forEach(li => li.classList.toggle('aktiv', li.dataset.k === katFokus));
         lokalSchliessen();
+        filterZeigen();
         const z = alles(); fliegeZu(z.x, z.y, z.k);
     }
     function kategorienListeBauen() {
@@ -752,6 +787,7 @@
         katFokus = null;
         document.querySelectorAll('#kategorienListe li').forEach(li => li.classList.remove('aktiv'));
         document.querySelectorAll('#gruppenListe li').forEach(li => li.classList.toggle('aktiv', +li.dataset.c === gruppenFokus));
+        filterZeigen();
         if (gruppenFokus === null) { const z = alles(); fliegeZu(z.x, z.y, z.k); return; }
         const g = netz.gruppen[c];
         let sx = 0, sy = 0, r = 0;
@@ -882,13 +918,6 @@
         document.getElementById('gruppenPfeil').textContent = g.classList.contains('zu') ? '▸' : '▾';
     });
     document.getElementById('wie').addEventListener('click', () => document.getElementById('erklaerung').classList.toggle('offen'));
-    document.getElementById('zufall').addEventListener('click', () => fokussieren(AWF.zufall(knoten.filter(a => a.grad)).i, true));
-    document.getElementById('echo').addEventListener('click', e => {
-        echoModus = !echoModus;
-        e.currentTarget.classList.toggle('an', echoModus);
-        lokalSchliessen();
-        if (echoModus) { const z = alles(); fliegeZu(z.x, z.y, z.k); }
-    });
     let suchTimer;
     document.getElementById('suche').addEventListener('input', e => {
         clearTimeout(suchTimer);
@@ -897,16 +926,15 @@
             const q = e.target.value.trim();
             const such = q.length >= 2 ? KAT.suche(q) : null;
             suchTreffer = such ? new Set(knoten.filter(a => such.passt(a.f)).map(a => a.i)) : null;
+            suchAuch = such ? such.auch : [];
             if (suchTreffer) lokalSchliessen();
+            filterZeigen();
         }, 200);
-    });
-    document.getElementById('suche').addEventListener('keydown', e => {
-        if (e.key === 'Enter' && suchTreffer && suchTreffer.size) fokussieren(AWF.zufall([...suchTreffer]), true);
     });
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
             if (fokus !== null) lokalSchliessen();
-            else { gruppenFokus = null; katFokus = null; document.querySelectorAll('#gruppenListe li, #kategorienListe li').forEach(li => li.classList.remove('aktiv')); }
+            else alleFilterWeg();
         }
         if (e.key === 'Backspace' && fokus !== null && pfad.length > 1 && document.activeElement.tagName !== 'INPUT') {
             pfad.pop(); fokussieren(pfad[pfad.length - 1], false);
@@ -930,7 +958,6 @@
         AWF.hochzaehlen(document.getElementById('nFragen'), fragen.length);
         AWF.hochzaehlen(document.getElementById('nKanten'), kanten.length);
         document.getElementById('nGruppen').textContent = netz.gruppen.length;
-        document.getElementById('echo').title += ` (${kanten.filter(e => e.echo).length} Echos)`;
         gruppenListeBauen();
         kategorienListeBauen();
         // Layout vorrechnen, dann mit sanftem "Einschwingen" starten

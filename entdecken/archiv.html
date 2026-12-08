@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" translate="no">
 <head>
 <meta charset="UTF-8">
+<meta name="description" content="Das Archiv aller Aufwachfragen seit 2015 – chronologisch, mit Suche, Kategorien und Links zu den Diskussionen.">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Archiv der Aufwachfrage</title>
+<link rel="stylesheet" href="gemeinsam.css">
 <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
@@ -23,7 +26,6 @@
     .titel h1 em { font-style: italic; color: var(--akzent); }
     .titel .stand { font-size: 13px; color: var(--grau); }
     .titel .stand b { color: var(--tinte); font-variant-numeric: tabular-nums; }
-    .zurueck { font-size: 12px; color: var(--grau); text-decoration: none; }
     .suche { display: flex; align-items: center; flex: 1 1 320px; max-width: 520px; background: #fff; border: 1.5px solid var(--tinte); border-radius: 12px; padding: 0 4px 0 12px; }
     .suche input { flex: 1; min-width: 0; font: inherit; font-size: 15px; border: 0; outline: 0; padding: 9px 6px; background: transparent; }
     .knopf { font: inherit; font-size: 13px; font-weight: 650; border: 1.5px solid var(--tinte); background: #fff; color: var(--tinte); border-radius: 10px; padding: 8px 12px; cursor: pointer; white-space: nowrap; }
@@ -37,13 +39,7 @@
     .kats button.aktiv small { color: rgba(255,255,255,.8); }
     .treffer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 12px; color: var(--grau); min-height: 16px; margin-top: 8px; font-family: var(--mono); }
     .treffer:empty { margin-top: 2px; }
-    .treffer .was { min-width: 0; }
-    /* Deutlich sichtbarer Knopf zum Zurücksetzen von Suche/Kategorie */
-    .treffer .aufheben { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; font: inherit; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13.5px; font-weight: 750; color: #fff; background: var(--akzent); border: 0; border-radius: 999px; padding: 7px 15px 7px 9px; cursor: pointer; box-shadow: 0 2px 8px rgba(255,79,61,.35); animation: auftauchen .35s ease-out; transition: transform .15s, box-shadow .15s; }
-    .treffer .aufheben b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,.25); font-size: 15px; line-height: 1; }
-    .treffer .aufheben:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(255,79,61,.45); }
-    .treffer .aufheben:focus-visible { outline: 2px solid var(--tinte); outline-offset: 2px; }
-    @keyframes auftauchen { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+    .treffer .was { min-width: 0; line-height: 1.5; }
     /* × direkt im Suchfeld */
     .suche input::-webkit-search-cancel-button { display: none; }
     .suche .leeren { display: none; flex: 0 0 auto; width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--akzent); color: #fff; font-size: 16px; font-weight: 700; line-height: 1; cursor: pointer; margin-right: 4px; }
@@ -146,12 +142,15 @@
 </style>
 </head>
 <body>
+    <nav class="navi" aria-label="Navigation">
+        <a class="navi-zurueck" href="index.html"><span class="pfeil" aria-hidden="true">←</span> Alle Ansichten</a>
+        <a class="navi-haupt" href="https://www.aufwachfrage.de"><span class="lang">Zur</span><b>aufwachfrage.de</b></a>
+    </nav>
     <header class="kopf" id="kopf">
         <div class="zeile">
             <div class="titel">
                 <h1>Archiv der <em>Aufwachfrage</em></h1>
                 <span class="stand"><b id="anzahl">0</b> Aufwachfragen · <span id="spanne"></span></span>
-                <a class="zurueck" href="index.html">← Konzepte</a>
             </div>
             <form class="suche" id="suche" role="search">
                 <span aria-hidden="true">⌕</span>
@@ -326,9 +325,11 @@
         if (filter) {
             const was = document.createElement('span'); was.className = 'was';
             if (aktiveKat) was.textContent = `${AWF.zahl(sichtbar.length)} Fragen in „${KAT.kategorie(aktiveKat).name}“`;
-            else was.textContent = `${AWF.zahl(sichtbar.length)} Fragen zu „${document.getElementById('q').value.trim()}“` +
-                (filter.auch.length ? ` · auch gesucht: ${filter.auch.slice(0, 8).join(', ')}${filter.auch.length > 8 ? ' …' : ''}` : '');
-            const weg = document.createElement('button'); weg.type = 'button'; weg.className = 'aufheben';
+            else {
+                was.textContent = `${AWF.zahl(sichtbar.length)} Fragen zu „${document.getElementById('q').value.trim()}“`;
+                if (filter.auch.length) was.append(' · ', KAT.auchGesucht(filter.auch));
+            }
+            const weg = document.createElement('button'); weg.type = 'button'; weg.className = 'filter-weg';
             weg.innerHTML = '<b>×</b>' + (aktiveKat ? 'Kategorie-Filter aufheben' : 'Suche löschen');
             weg.addEventListener('click', filterAufheben);
             tr.append(weg, was);

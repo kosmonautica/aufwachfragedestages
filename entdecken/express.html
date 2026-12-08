@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" translate="no">
 <head>
 <meta charset="UTF-8">
+<meta name="description" content="Aufwachfragen auf Laufbändern – nach Jahren oder Themen, mit Suche und Kategorien.">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fragen-Express · Aufwachfrage</title>
+<link rel="stylesheet" href="gemeinsam.css">
 <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     :root { --papier: #f3efe6; --tinte: #111; --akzent: #ff4d1f; --gelb: #e6ff3d; --grau: #77716a; }
@@ -31,7 +34,6 @@
     .umschalter button[aria-pressed="false"]:hover { background: var(--gelb); }
     .umschalter button[aria-pressed="true"] { color: #fff; cursor: default; }
     .umschalter button .ico { font-size: 15px; line-height: 1; }
-    a.zurueck { display: inline-block; margin-top: 6px; font-size: 12px; color: var(--grau); text-decoration: none; text-transform: none; letter-spacing: 0; font-weight: 500; }
     .kopf > * { min-width: 0; }
     .kopf .vorschlaege { grid-column: 1 / -1; margin-top: 2px; }
     .kopf .treffer { grid-column: 1 / -1; margin-top: 0; }
@@ -43,7 +45,7 @@
     .vorschlaege button { flex: 0 0 auto; font: inherit; font-weight: 700; border: 2px solid var(--tinte); background: transparent; padding: 2px 8px; border-radius: 999px; cursor: pointer; }
     .vorschlaege button small { font-weight: 500; opacity: .55; margin-left: 3px; font-variant-numeric: tabular-nums; }
     .vorschlaege button:hover, .vorschlaege button.aktiv { background: var(--tinte); color: #fff; }
-    .treffer { font-size: 12px; color: var(--grau); margin-top: 4px; }
+    .treffer { font-size: 12px; color: var(--grau); margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
     .treffer:empty { display: none; }
 
     /* Jahres-Laufbänder */
@@ -60,12 +62,18 @@
     .monate i { flex: 1; background: var(--tinte); min-height: 2px; }
     .monate i.null { background: #cfc9be; }
     /* Laufbänder: per JS bewegt, mit gedrückter Maustaste (oder Finger) horizontal ziehbar */
-    .spur { overflow: hidden; display: flex; align-items: center; padding: 14px 0; cursor: grab; touch-action: pan-y; }
+    .spur { overflow: hidden; display: flex; align-items: center; padding: 14px 0; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
     .spur.ziehen { cursor: grabbing; user-select: none; -webkit-user-select: none; }
     .spur.ziehen .ticket { cursor: grabbing; }
     .spur.ziehen .ticket:hover { transform: none; box-shadow: none; }
     .band { display: flex; align-items: flex-start; gap: 14px; padding-left: 14px; width: max-content; will-change: transform; }
     .band.statisch { cursor: default; }
+    /* Neubeginn einer Bahn: senkrechte Linie mit kleiner Beschriftung */
+    .neustart { flex: 0 0 auto; align-self: stretch; position: relative; width: 22px; display: flex; justify-content: center; }
+    .neustart::before { content: ''; position: absolute; top: -6px; bottom: -6px; left: 50%; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--akzent); }
+    .neustart span { position: relative; z-index: 1; align-self: center; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap;
+        font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+        color: var(--akzent); background: var(--papier); padding: 8px 2px; }
 
     .ticket {
         flex: 0 0 auto; width: 300px; padding: 12px 14px 14px; background: #fff; border: 2px solid var(--tinte); cursor: pointer;
@@ -102,7 +110,7 @@
         .kopf .rechts { grid-column: 1 / -1; max-width: none; }
         .umschalter button { padding: 0 10px; font-size: 11px; }
         .umschalter .ico { display: none; }
-        .kopf .treffer { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .kopf .treffer .was { min-width: 0; max-width: 100%; }
         .jahr strong.thema { font-size: 17px; }
         .bahn { grid-template-columns: 1fr; min-height: 0; }
         .jahr { flex-direction: row; align-items: center; border-right: 0; border-bottom: 1px solid #d6d0c4; padding: 10px 16px; }
@@ -116,9 +124,13 @@
 </style>
 </head>
 <body>
+    <nav class="navi" aria-label="Navigation">
+        <a class="navi-zurueck" href="index.html"><span class="pfeil" aria-hidden="true">←</span> Alle Ansichten</a>
+        <a class="navi-haupt" href="https://www.aufwachfrage.de"><span class="lang">Zur</span><b>aufwachfrage.de</b></a>
+    </nav>
     <section class="kopf">
         <div class="riesig" id="zaehler">0</div>
-        <h1><span id="titel">Fragen. <span id="jahreAnzahl">10</span> Jahre.<br>Jeden Morgen <span>eine neue.</span></span><br><a class="zurueck" href="index.html">← Konzepte</a></h1>
+        <h1><span id="titel">Fragen. <span id="jahreAnzahl">10</span> Jahre.<br>Jeden Morgen <span>eine neue.</span></span></h1>
         <div class="rechts">
             <div class="zeile1">
                 <div class="umschalter" role="group" aria-label="Bahnen sortieren nach" data-sicht="jahre" title="Bahnen nach Jahren oder nach Themen">
@@ -196,6 +208,14 @@
     }
 
     // Eine Bahn (Jahr oder Thema) bauen
+    // Senkrechte Linie zwischen Ende und Wiederholung einer Bahn
+    function neustartMarke() {
+        const m = document.createElement('div'); m.className = 'neustart'; m.setAttribute('aria-hidden', 'true');
+        const t = document.createElement('span'); t.textContent = "↻ von vorn";
+        m.appendChild(t);
+        return m;
+    }
+
     function bahn({ titel, istThema, farbe, alle, passend, diagramm, tempoSaat }) {
         const el = document.createElement('section');
         el.className = 'bahn' + (passend.length ? '' : ' leer');
@@ -217,8 +237,9 @@
         const band = document.createElement('div'); band.className = 'band';
         const auswahl = mischen(passend).slice(0, 28);
         const laeuft = auswahl.length >= 4;
-        const reihe = laeuft ? [...auswahl, ...auswahl] : auswahl; // doppelt für nahtlose Schleife
-        reihe.forEach(f => band.appendChild(ticket(f)));
+        // doppelt für nahtlose Schleife; nach jedem Durchlauf eine Trennlinie, damit der Neubeginn erkennbar ist
+        const reihe = laeuft ? [...auswahl, null, ...auswahl, null] : auswahl;
+        reihe.forEach(f => band.appendChild(f ? ticket(f) : neustartMarke()));
         if (!laeuft) band.classList.add('statisch');
         spur.appendChild(band);
         el.append(kopf, spur);
@@ -333,12 +354,20 @@
         }
         // Trefferzeile
         const tr = document.getElementById('treffer');
-        if (!filter) tr.textContent = '';
-        else if (aktiveKat) tr.textContent = `${AWF.zahl(treffer.length)} Fragen in „${KAT.kategorie(aktiveKat).name}“`;
-        else {
-            const q = document.getElementById('q').value.trim();
-            const auch = filter.auch.length ? ` · auch gesucht: ${filter.auch.slice(0, 8).join(', ')}${filter.auch.length > 8 ? ' …' : ''}` : '';
-            tr.textContent = treffer.length ? `${AWF.zahl(treffer.length)} Fragen zu „${q}“${auch}` : `Nichts gefunden zu „${q}“ – probier ein anderes Wort.`;
+        tr.textContent = '';
+        if (filter) {
+            const was = document.createElement('span'); was.className = 'was';
+            if (aktiveKat) was.textContent = `${AWF.zahl(treffer.length)} Fragen in „${KAT.kategorie(aktiveKat).name}“`;
+            else {
+                const q = document.getElementById('q').value.trim();
+                was.textContent = treffer.length ? `${AWF.zahl(treffer.length)} Fragen zu „${q}“` : `Nichts gefunden zu „${q}“ – probier ein anderes Wort.`;
+                if (filter.auch.length) was.append(' · ', KAT.auchGesucht(filter.auch));
+            }
+            // Deutlicher Knopf zum Zurücksetzen
+            const weg = document.createElement('button'); weg.type = 'button'; weg.className = 'filter-weg';
+            weg.innerHTML = '<b>×</b>' + (aktiveKat ? 'Kategorie-Filter aufheben' : 'Suche löschen');
+            weg.addEventListener('click', () => suchen(''));
+            tr.append(weg, was);
         }
         AWF.hochzaehlen(document.getElementById('zaehler'), treffer.length, 700);
         titelSetzen(treffer);

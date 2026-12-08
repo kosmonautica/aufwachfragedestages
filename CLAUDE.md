@@ -12,6 +12,7 @@ Minimalistic static website that displays random wake-up questions from a GitHub
 
 - **Main page:** `index.html`, `style.css`, `script.js`
 - **History-Lane page:** `historylane.html`, `historylane.js` (shares `style.css`)
+- **Entdecken views:** folder `entdecken/` – overview `index.html` plus `kosmos.html`, `archiv.html`, `express.html`, `netz.html`, `gedankenblasen.html`; shared `gemeinsam.css`, `daten.js`, `konzepte.js`, `kategorien.js`, `netz-analyse.js`
 - **Testing:** `test.html` (unit tests)
 - **Languages:** HTML5, CSS3, Vanilla JavaScript (ES6+)
 - **No frameworks, libraries, or build tools**
@@ -33,6 +34,7 @@ Manual browser testing required (see test cases in `requirements.md`, section 6)
 
 **When to test:**
 - ✅ **Required** when changing: `index.html`, `style.css`, `script.js`, `historylane.html`, `historylane.js`, or `test.html`
+- ✅ For changes in `entdecken/`: open every view on desktop and mobile width, check the browser console for errors, and follow the Entdecken checklist in `requirements.md`, Section 6
 - ❌ **Not required** when only changing documentation files
 
 **Test process:**
@@ -47,6 +49,7 @@ Manual browser testing required (see test cases in `requirements.md`, section 6)
   - `style.css`
   - `script.js`, `historylane.js`
   - `test.html` (optional, for testing)
+  - the complete folder `entdecken/`
 - No build steps required
 
 ### Code Style

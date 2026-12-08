@@ -184,6 +184,35 @@ const KAT = (() => {
         nav.appendChild(mehr);
     }
 
-    return { KATEGORIEN, QUERBEET, kategorie, zuordnen, suche, kategorieFilter, top, falten, einklappen };
+    /* "auch gesucht: …" mit allen zusätzlich gesuchten Begriffen. Auf schmalen Bildschirmen
+     * stehen zuerst nur die ersten `zuerst` Begriffe da, der Rest per "+N" (Tooltip zeigt alle). */
+    function auchGesucht(auch, zuerst = 8, breite = 700) {
+        if (!document.getElementById('auch-stil')) {
+            const st = document.createElement('style'); st.id = 'auch-stil';
+            st.textContent = `.auch-gesucht { white-space: normal; overflow-wrap: anywhere; }
+                .auch-gesucht .auch-mehr { display: none; font: inherit; font-weight: 700; color: inherit; background: none; border: 1px dashed currentColor; border-radius: 999px; padding: 0 7px; margin-left: 4px; cursor: pointer; }
+                @media (max-width: ${breite}px) {
+                    .auch-gesucht:not(.offen) .auch-rest { display: none; }
+                    .auch-gesucht .auch-mehr { display: inline; }
+                }`;
+            document.head.appendChild(st);
+        }
+        const el = document.createElement('span'); el.className = 'auch-gesucht';
+        if (!auch.length) return el;
+        el.title = 'Auch gesucht: ' + auch.join(', ');
+        el.append('auch gesucht: ' + auch.slice(0, zuerst).join(', '));
+        if (auch.length > zuerst) {
+            const rest = document.createElement('span'); rest.className = 'auch-rest';
+            rest.textContent = ', ' + auch.slice(zuerst).join(', ');
+            const mehr = document.createElement('button'); mehr.type = 'button'; mehr.className = 'auch-mehr';
+            const beschriften = () => { mehr.textContent = el.classList.contains('offen') ? 'weniger' : `+${auch.length - zuerst}`; };
+            mehr.addEventListener('click', e => { e.stopPropagation(); el.classList.toggle('offen'); beschriften(); });
+            beschriften();
+            el.append(rest, mehr);
+        }
+        return el;
+    }
+
+    return { KATEGORIEN, QUERBEET, kategorie, zuordnen, suche, kategorieFilter, top, falten, einklappen, auchGesucht };
 })();
 if (typeof module !== 'undefined') module.exports = KAT;
