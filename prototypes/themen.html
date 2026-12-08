@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gedankenblasen · Aufwachfrage</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #1b1530; background: #fff6ec; overflow: hidden;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* Bewegter Farbverlauf im Hintergrund ("Morgenhimmel") */
+    .wolken { position: fixed; inset: 0; overflow: hidden; z-index: 0; filter: blur(70px) saturate(130%); }
+    .wolken span { position: absolute; border-radius: 50%; opacity: .75; animation: treiben 22s ease-in-out infinite alternate; }
+    .wolken span:nth-child(1) { width: 55vmax; height: 55vmax; left: -15vmax; top: -20vmax; background: #ffc0a8; }
+    .wolken span:nth-child(2) { width: 45vmax; height: 45vmax; right: -10vmax; top: -5vmax; background: #c8b6ff; animation-duration: 28s; }
+    .wolken span:nth-child(3) { width: 50vmax; height: 50vmax; left: 20vmax; bottom: -30vmax; background: #ffe39a; animation-duration: 25s; }
+    .wolken span:nth-child(4) { width: 35vmax; height: 35vmax; right: 5vmax; bottom: -10vmax; background: #9fe7d8; animation-duration: 31s; }
+    @keyframes treiben { to { transform: translate(8vmax, 6vmax) scale(1.15); } }
+
+    .seite { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; }
+
+    header { padding: clamp(18px, 3vw, 34px) clamp(16px, 4vw, 48px) 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    h1 { font-size: clamp(30px, 5.4vw, 64px); line-height: .98; letter-spacing: -.035em; font-weight: 850; max-width: 760px; }
+    h1 em { font-style: normal; background: linear-gradient(90deg, #ff5a36, #ff3d8b, #8b5cf6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .meta { margin-top: 10px; font-size: clamp(13px, 1.5vw, 16px); color: #5b5470; }
+    .meta b { color: #1b1530; font-variant-numeric: tabular-nums; }
+    .zurueck { flex: 0 0 auto; color: #1b1530; text-decoration: none; font-size: 13px; font-weight: 600; padding: 9px 14px; border-radius: 999px; background: rgba(255,255,255,.6); border: 1px solid rgba(27,21,48,.1); }
+
+    /* Themen-Chips mit Anteilsbalken */
+    .themen { display: flex; gap: 8px; padding: 18px clamp(16px, 4vw, 48px) 6px; overflow-x: auto; scrollbar-width: none; flex-wrap: wrap; }
+    .themen::-webkit-scrollbar { display: none; }
+    .chip {
+        position: relative; overflow: hidden; flex: 0 0 auto; font: inherit; cursor: pointer;
+        padding: 9px 14px 11px; border-radius: 14px; border: 1.5px solid rgba(27,21,48,.08);
+        background: rgba(255,255,255,.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+        color: #1b1530; font-size: 14px; font-weight: 650; display: flex; align-items: baseline; gap: 7px;
+        transition: transform .2s, background .2s, color .2s, box-shadow .2s;
+    }
+    .chip small { font-size: 12px; font-weight: 600; opacity: .55; font-variant-numeric: tabular-nums; }
+    .chip::after { /* Anteil am Gesamtarchiv */
+        content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: var(--anteil); background: var(--f); border-radius: 0 3px 3px 0;
+    }
+    .chip:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(27,21,48,.08); }
+    .chip.aktiv { background: var(--f); color: #fff; border-color: transparent; box-shadow: 0 8px 24px color-mix(in srgb, var(--f) 45%, transparent); }
+    .chip.aktiv small { opacity: .85; }
+    .chip.aktiv::after { background: rgba(255,255,255,.6); }
+
+    /* Bühne mit aufsteigenden Blasen */
+    .buehne { position: relative; flex: 1; overflow: hidden;
+        -webkit-mask-image: linear-gradient(to bottom, transparent, #000 60px, #000 calc(100% - 40px), transparent);
+                mask-image: linear-gradient(to bottom, transparent, #000 60px, #000 calc(100% - 40px), transparent); }
+    .blase {
+        position: absolute; left: 0; top: 0; width: var(--b); cursor: pointer;
+        padding: 16px 18px 17px; border-radius: 26px;
+        background: rgba(255,255,255,.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,.9);
+        box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--f) 70%, transparent), 0 2px 6px rgba(27,21,48,.05);
+        font-size: var(--fs); line-height: 1.32; font-weight: 640; letter-spacing: -.01em;
+        will-change: transform, opacity; white-space: pre-line; user-select: none;
+    }
+    .blase::before { /* kleine Gedankenblasen-Punkte */
+        content: ''; position: absolute; left: 26px; bottom: -14px; width: 14px; height: 14px; border-radius: 50%;
+        background: inherit; border: inherit; box-shadow: 14px 12px 0 -4px rgba(255,255,255,.7);
+    }
+    .blase .tags { display: flex; gap: 6px; margin-bottom: 7px; flex-wrap: wrap; }
+    .blase .tag { font-size: 10.5px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: var(--tf); }
+    .blase .tag + .tag::before { content: '· '; color: #b8b2c8; }
+    .blase .jahr { font-size: 11px; color: #8c86a0; font-weight: 600; margin-top: 8px; }
+    .blase:hover { background: #fff; }
+    .blase.platzt { transition: transform .35s, opacity .35s; opacity: 0 !important; }
+
+    .fuss { padding: 10px clamp(16px, 4vw, 48px) max(16px, env(safe-area-inset-bottom)); display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .fuss p { font-size: 12px; color: #6d6680; }
+    .knopf {
+        font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; border: 0; color: #fff;
+        padding: 13px 20px; border-radius: 16px; background: #1b1530; box-shadow: 0 10px 24px rgba(27,21,48,.25);
+        transition: transform .15s;
+    }
+    .knopf:active { transform: scale(.96); }
+
+    /* Fokus-Karte */
+    .fokus { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(255,246,236,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity .3s; }
+    .fokus.offen { opacity: 1; pointer-events: auto; }
+    .fokus article {
+        position: relative; width: min(620px, 100%); padding: clamp(26px, 5vw, 46px); border-radius: 32px; background: #fff;
+        box-shadow: 0 40px 100px -30px color-mix(in srgb, var(--f) 60%, transparent), 0 0 0 4px var(--f);
+        transform: scale(.9) translateY(20px); transition: transform .4s cubic-bezier(.2,.9,.3,1.3);
+    }
+    .fokus.offen article { transform: none; }
+    .fokus .tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .fokus .tag { font-size: 12px; font-weight: 750; padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--tf) 14%, white); color: var(--tf); cursor: pointer; border: 0; font-family: inherit; }
+    .fokus .praefix { font-size: 13px; color: #8c86a0; font-weight: 600; }
+    .fokus .frage { font-size: clamp(23px, 3.6vw, 34px); line-height: 1.22; font-weight: 800; letter-spacing: -.025em; margin-top: 4px; white-space: pre-line; }
+    .fokus .datum { margin-top: 16px; font-size: 14px; color: #6d6680; }
+    .fokus .datum a { color: inherit; font-weight: 700; }
+    .fokus .zeile { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+    .fokus .zeile button { font: inherit; font-size: 14px; font-weight: 700; padding: 11px 16px; border-radius: 14px; border: 1.5px solid #ece7f3; background: #fff; cursor: pointer; color: #1b1530; }
+    .fokus .zeile button.voll { background: var(--f); color: #fff; border-color: transparent; }
+    .fokus .zu { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #f4f0f8; font-size: 20px; cursor: pointer; }
+
+    .status { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: #5b5470; }
+
+    @media (max-width: 640px) {
+        .themen { flex-wrap: nowrap; }
+        .fuss p { display: none; }
+        .fuss { justify-content: center; }
+        .blase::before { display: none; }
+    }
+</style>
+</head>
+<body>
+    <div class="wolken" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="seite">
+        <header>
+            <div>
+                <h1>Worüber willst du <em>heute früh</em> nachdenken?</h1>
+                <p class="meta"><b id="anzahl">0</b> Aufwachfragen in <b id="themenAnzahl">8</b> Themen – wähle eins oder lass dich treiben.</p>
+            </div>
+            <a class="zurueck" href="index.html">← Konzepte</a>
+        </header>
+        <nav class="themen" id="themen" aria-label="Themen"></nav>
+        <main class="buehne" id="buehne"><div class="status" id="status">Gedanken steigen auf …</div></main>
+        <footer class="fuss">
+            <p>Themen werden automatisch anhand von Stichworten erkannt · Blase antippen zum Festhalten</p>
+            <button class="knopf" id="mischen">🎲 Überrasch mich</button>
+        </footer>
+    </div>
+
+    <div class="fokus" id="fokus" role="dialog" aria-modal="true">
+        <article>
+            <button class="zu" id="fZu" aria-label="Schließen">×</button>
+            <div class="tags" id="fTags"></div>
+            <div class="praefix" id="fPraefix"></div>
+            <div class="frage" id="fFrage"></div>
+            <div class="datum" id="fDatum"></div>
+            <div class="zeile">
+                <button class="voll" id="fWeiter">Noch eine aus diesem Thema</button>
+                <button id="fZurueck">Weiter treiben lassen</button>
+            </div>
+        </article>
+    </div>
+
+<script src="daten.js"></script>
+<script>
+(() => {
+    const buehne = document.getElementById('buehne');
+    const fokus = document.getElementById('fokus');
+    let fragen = [], aktivesThema = null, blasen = [], fokusFrage = null, letzter = 0;
+    const alleThemen = [...AWF.THEMEN, AWF.QUERBEET];
+
+    const pool = () => aktivesThema ? fragen.filter(f => f.themen.includes(aktivesThema)) : fragen;
+    const farbeVon = f => AWF.thema(aktivesThema && f.themen.includes(aktivesThema) ? aktivesThema : f.themen[0]).farbe;
+
+    function chipsBauen() {
+        const nav = document.getElementById('themen');
+        const chip = (id, name, farbe, anzahl) => {
+            const b = document.createElement('button');
+            b.className = 'chip';
+            b.style.setProperty('--f', farbe);
+            b.style.setProperty('--anteil', (anzahl / fragen.length * 100).toFixed(1) + '%');
+            b.append(name);
+            const s = document.createElement('small'); s.textContent = AWF.zahl(anzahl); b.appendChild(s);
+            b.addEventListener('click', () => themaWaehlen(id));
+            b.dataset.id = id || '';
+            nav.appendChild(b);
+        };
+        chip(null, 'Alles', '#1b1530', fragen.length);
+        alleThemen
+            .map(t => ({ t, n: fragen.filter(f => f.themen.includes(t.id)).length }))
+            .sort((a, b) => (a.t === AWF.QUERBEET) - (b.t === AWF.QUERBEET) || b.n - a.n)
+            .forEach(({ t, n }) => chip(t.id, t.name, t.farbe, n));
+        markieren();
+    }
+    function markieren() {
+        document.querySelectorAll('.chip').forEach(c => c.classList.toggle('aktiv', (c.dataset.id || null) === aktivesThema));
+    }
+
+    function themaWaehlen(id) {
+        aktivesThema = id;
+        markieren();
+        const n = pool().length;
+        AWF.hochzaehlen(document.getElementById('anzahl'), n, 600);
+        // Blasen, die nicht zum Thema passen, platzen lassen
+        blasen.forEach(b => { if (id && !b.f.themen.includes(id)) platzen(b); });
+        for (let i = 0; i < 3; i++) setTimeout(() => blaseErzeugen(), i * 250);
+    }
+
+    // Die Bühne ist in Spalten geteilt; alle Blasen einer Spalte steigen gleich schnell,
+    // eine neue Blase startet nur, wenn unten in der Spalte Platz ist → keine Überlappungen.
+    let spalten = [];
+    function spaltenBerechnen() {
+        const BB = buehne.clientWidth;
+        const anzahl = BB < 640 ? 1 : Math.max(2, Math.min(5, Math.floor(BB / 300)));
+        const breite = (BB - 32) / anzahl;
+        spalten = Array.from({ length: anzahl }, (_, i) => ({
+            x: 16 + i * breite, breite, tempo: (BB < 640 ? 26 : 22) + Math.random() * 16, versatz: Math.random() * 120
+        }));
+    }
+
+    function blaseErzeugen(spalteIndex, startY) {
+        if (document.hidden || fokus.classList.contains('offen')) return null;
+        const HH = buehne.clientHeight;
+        const mobil = buehne.clientWidth < 640;
+        // Freie Spalte suchen: unterste Blase muss weit genug oben sein
+        const frei = spalten.map((sp, i) => {
+            const unterste = blasen.filter(b => b.spalte === i && !b.weg).reduce((m, b) => Math.max(m, b.y + b.el.offsetHeight), -Infinity);
+            return { i, platz: HH - unterste };
+        }).filter(s => spalteIndex !== undefined ? s.i === spalteIndex : s.platz > 70 + spalten[s.i].versatz);
+        if (!frei.length) return null;
+        const sp = spalten[AWF.zufall(frei).i];
+        const si = spalten.indexOf(sp);
+        sp.versatz = Math.random() * 140;
+
+        const sichtbar = new Set(blasen.map(b => b.f));
+        const kandidaten = pool().filter(f => !sichtbar.has(f));
+        if (!kandidaten.length) return null;
+        const f = AWF.zufall(kandidaten);
+        const lang = f.text.length;
+        const breite = sp.breite - 24 - (mobil ? 0 : Math.random() * 40);
+        const fs = mobil ? 17 : Math.max(15, 21 - lang / 25);
+
+        const el = document.createElement('div');
+        el.className = 'blase';
+        el.style.setProperty('--b', breite + 'px');
+        el.style.setProperty('--fs', fs + 'px');
+        el.style.setProperty('--f', farbeVon(f));
+        const tags = document.createElement('div'); tags.className = 'tags';
+        f.themen.slice(0, 2).forEach(id => {
+            const t = document.createElement('span'); t.className = 'tag'; t.textContent = AWF.thema(id).name;
+            t.style.setProperty('--tf', AWF.thema(id).farbe); tags.appendChild(t);
+        });
+        const txt = document.createElement('div'); txt.textContent = f.text;
+        const j = document.createElement('div'); j.className = 'jahr'; j.textContent = f.datum;
+        el.append(tags, txt, j);
+        buehne.appendChild(el);
+
+        const b = {
+            f, el, spalte: si, x: sp.x + (sp.breite - breite) / 2, breite, y: startY !== undefined ? startY : HH + 10,
+            phase: Math.random() * 6.28, schwung: mobil ? 4 : 8, kipp: (Math.random() - .5) * 3,
+            pause: false
+        };
+        el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') b.pause = true; });
+        el.addEventListener('pointerleave', () => b.pause = false);
+        el.addEventListener('click', () => oeffnen(f));
+        blasen.push(b);
+        return b;
+    }
+
+    function platzen(b) {
+        if (b.weg) return;
+        b.weg = true;
+        b.el.classList.add('platzt');
+        b.el.style.transform += ' scale(1.25)';
+        setTimeout(() => b.el.remove(), 360);
+    }
+
+    function animieren(jetzt) {
+        const dt = Math.min(50, jetzt - letzter) / 1000; letzter = jetzt;
+        const HH = buehne.clientHeight;
+        const faktor = AWF.wenigBewegung ? .25 : 1;
+        for (let i = blasen.length - 1; i >= 0; i--) {
+            const b = blasen[i];
+            if (b.weg) { if (!b.el.isConnected) blasen.splice(i, 1); continue; }
+            const spalteSteht = blasen.some(x => x.spalte === b.spalte && x.pause);
+            if (!spalteSteht && !fokus.classList.contains('offen')) b.y -= spalten[b.spalte].tempo * dt * faktor;
+            const h = b.el.offsetHeight;
+            if (b.y < -h - 20) { b.el.remove(); blasen.splice(i, 1); continue; }
+            const t = jetzt / 1000;
+            const x = b.x + Math.sin(t * .6 + b.phase) * b.schwung * faktor;
+            const rot = Math.sin(t * .5 + b.phase) * b.kipp * faktor;
+            // Ein- und Ausblenden am unteren/oberen Rand
+            const unten = Math.min(1, (HH - b.y) / 120);
+            const oben = Math.min(1, (b.y + h) / 160);
+            const alpha = Math.max(0, Math.min(unten, oben));
+            b.el.style.opacity = alpha;
+            b.el.style.transform = `translate(${x}px, ${b.y}px) rotate(${rot}deg) scale(${b.pause ? 1.04 : .92 + alpha * .08})`;
+        }
+        requestAnimationFrame(animieren);
+    }
+
+    function oeffnen(f) {
+        fokusFrage = f;
+        const art = fokus.querySelector('article');
+        art.style.setProperty('--f', farbeVon(f));
+        const tags = document.getElementById('fTags'); tags.textContent = '';
+        f.themen.forEach(id => {
+            const t = document.createElement('button'); t.className = 'tag'; t.textContent = '#' + AWF.thema(id).name;
+            t.style.setProperty('--tf', AWF.thema(id).farbe);
+            t.title = 'Thema auswählen';
+            t.addEventListener('click', () => { schliessen(); themaWaehlen(id); });
+            tags.appendChild(t);
+        });
+        document.getElementById('fPraefix').textContent = f.praefix;
+        document.getElementById('fFrage').textContent = f.text;
+        const d = document.getElementById('fDatum'); d.textContent = `Gestellt am ${f.datum}`;
+        if (f.thread) {
+            d.append(' · ');
+            const a = document.createElement('a'); a.href = f.thread.url; a.target = '_blank'; a.rel = 'noopener';
+            a.textContent = `Antworten auf ${f.thread.label} lesen ↗`; d.appendChild(a);
+        }
+        const t = AWF.thema(aktivesThema || f.themen[0]);
+        document.getElementById('fWeiter').textContent = `Noch eine aus „${t.name}“`;
+        document.getElementById('fWeiter').dataset.id = t.id;
+        fokus.classList.add('offen');
+    }
+    function schliessen() { fokus.classList.remove('offen'); }
+
+    document.getElementById('fZu').addEventListener('click', schliessen);
+    document.getElementById('fZurueck').addEventListener('click', schliessen);
+    fokus.addEventListener('click', e => { if (e.target === fokus) schliessen(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') schliessen(); });
+    document.getElementById('fWeiter').addEventListener('click', e => {
+        const id = e.currentTarget.dataset.id;
+        const auswahl = fragen.filter(f => f.themen.includes(id) && f !== fokusFrage);
+        oeffnen(AWF.zufall(auswahl));
+    });
+    document.getElementById('mischen').addEventListener('click', () => oeffnen(AWF.zufall(pool())));
+
+    AWF.laden().then(daten => {
+        fragen = daten;
+        document.getElementById('status').remove();
+        document.getElementById('themenAnzahl').textContent = alleThemen.length;
+        AWF.hochzaehlen(document.getElementById('anzahl'), fragen.length);
+        chipsBauen();
+        // Bühne vorfüllen, damit sie nicht leer startet
+        spaltenBerechnen();
+        const HH = buehne.clientHeight;
+        spalten.forEach((sp, i) => {
+            let y = 20 + Math.random() * 160;
+            while (y < HH - 60) {
+                const b = blaseErzeugen(i, y);
+                if (!b) break;
+                y += b.el.offsetHeight + 60 + Math.random() * 120;
+            }
+        });
+        addEventListener('resize', () => { blasen.forEach(platzen); spaltenBerechnen(); });
+        letzter = performance.now();
+        requestAnimationFrame(animieren);
+        setInterval(() => blaseErzeugen(), 500);
+    }).catch(err => {
+        console.error(err);
+        document.getElementById('status').textContent = 'Die Aufwachfragen konnten gerade nicht geladen werden. Bitte später noch einmal versuchen.';
+    });
+})();
+</script>
+</body>
+</html>
