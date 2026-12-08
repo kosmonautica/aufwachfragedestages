@@ -34,6 +34,18 @@ const NetzAnalyse = (() => {
         sinn: 'sinn', sinnvoll: 'sinn', purpos: 'sinn', meaning: 'sinn', wert: 'wert', valu: 'wert'
     };
 
+    // Schöne Anzeigeformen für zusammengeführte Kernbegriffe (die Stämme selbst sind keine echten Wörter)
+    const ANZEIGE = {
+        chef: 'Chef', fuhrung: 'Führung', organisation: 'Organisation', arbeit: 'Arbeit', angst: 'Angst', mut: 'Mut',
+        gluck: 'Glück', gefuhl: 'Gefühle', homeoffic: 'Homeoffice', corona: 'Pandemie', agil: 'Agilität', kind: 'Kinder',
+        famili: 'Familie', freund: 'Freunde', fehl: 'Fehler', scheit: 'Scheitern', erfolg: 'Erfolg', 'veränder': 'Veränderung',
+        lern: 'Lernen', sinn: 'Sinn', wert: 'Werte', musik: 'Musik', buch: 'Bücher', vertrau: 'Vertrauen', meeting: 'Meetings',
+        gewohnheit: 'Gewohnheiten', zukunft: 'Zukunft', vergang: 'Vergangenheit', stress: 'Stress', lieb: 'Liebe',
+        kolleg: 'Kollegen', team: 'Team', zeit: 'Zeit'
+    };
+    // Wörter, die als Gruppenname nichts taugen (auch wenn sie in einer Gruppe häufig sind)
+    const NAMEN_STOPP = new Set('thing things last day days question questions awake wake make way time year week good best new great really people person something anything everything frag aufwachfrag barelyawakequestion wakeupquestion hashtag tweet twitter linkedin link links post voll eins top egal gut gute neu wort satz statement antwort geworden heimlich funktioniert hinsicht fall definition begriff unterschied gelegenheit verteilung umgang tipp ende wochen woche thema situation prozent art weise frage fragen'.split(' '));
+
     // Umlaute vereinheitlichen, Endungen grob kappen (vereinfachter deutscher Stemmer)
     function stamm(w) {
         w = w.replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 'ss');
@@ -55,12 +67,19 @@ const NetzAnalyse = (() => {
         teile.forEach(teil => {
             const istTag = teil.startsWith('#');
             const text2 = istTag ? teil.slice(1).replace(/([a-zäöüß])([A-ZÄÖÜ])/g, '$1 $2') : teil;
+            // zusammengesetzte Hashtags (#HomeOffice) zusätzlich als Ganzes behalten
+            if (istTag && /\s/.test(text2) && /^[\p{L}]+$/u.test(teil.slice(1))) {
+                liste.push({ w: teil.slice(1).toLowerCase(), tag: true, gross: true, original: teil.slice(1) });
+            }
             const re = /[\p{L}]+/gu;
             let m, erstes = true;
             while ((m = re.exec(text2))) {
                 const w = m[0];
-                const satzanfang = erstes || /[.?!:]\s*$/.test(text2.slice(0, m.index));
-                liste.push({ w: w.toLowerCase(), tag: istTag, gross: !satzanfang && /^\p{Lu}/u.test(w) });
+                // Satzanfang auch nach Zeilenumbruch, Klammer, Anführungszeichen oder Gedankenstrich
+                const satzanfang = erstes || /(^|[.?!:\n(„“"'–-])\s*$/.test(text2.slice(0, m.index));
+                // Teilstück eines zerlegten Hashtags (#HomeOffice → "Home", "Office")?
+                const teilstueck = istTag && /\s/.test(text2);
+                liste.push({ w: w.toLowerCase(), tag: istTag && !teilstueck, teilstueck, gross: !satzanfang && /^\p{Lu}/u.test(w), original: w });
                 erstes = false;
             }
         });
@@ -128,16 +147,20 @@ const NetzAnalyse = (() => {
         const n = fragen.length;
 
         // 1.–2. Wörter → Stämme, häufigste Originalform je Stamm merken (für lesbare Namen)
-        const formen = {};
+        const formen = {}, substantiv = {}, gesamt = {}, teilstuecke = {};
         const docs = fragen.map(f => {
             const tf = {};
-            for (const { w, tag, gross } of woerter(f.text)) {
+            for (const { w, tag, gross, original, teilstueck: stueck } of woerter(f.text)) {
                 if (w.length < 3 || STOPP.has(w)) continue;
                 const s = stamm(w);
                 if (s.length < 3 || STOPP.has(s)) continue;
                 // Hashtags und Substantive tragen das Thema – sie zählen mehr als Verben/Adjektive
-                tf[s] = (tf[s] || 0) + (tag ? 2 : gross ? 1.6 : 0.7);
-                (formen[s] = formen[s] || {})[w] = (formen[s][w] || 0) + 1;
+                tf[s] = (tf[s] || 0) + (tag ? 2 : stueck ? 1.2 : gross ? 1.6 : 0.7);
+                if (stueck) teilstuecke[s] = (teilstuecke[s] || 0) + 1;
+                // Originalschreibweise merken – großgeschriebene Formen (Substantive) zählen doppelt
+                (formen[s] = formen[s] || {})[original] = (formen[s][original] || 0) + (gross || tag ? 2 : 1);
+                gesamt[s] = (gesamt[s] || 0) + 1;
+                if (gross || tag) substantiv[s] = (substantiv[s] || 0) + 1;
             }
             return tf;
         });
@@ -211,19 +234,39 @@ const NetzAnalyse = (() => {
         gueltig.forEach((l, i) => nummer[l] = i);
         const cluster = label.map(l => l in nummer ? nummer[l] : -1);
 
-        // Cluster benennen: Stämme mit höchstem TF-IDF-Gewicht im Cluster im Vergleich zum Rest
-        const lesbar = s => {
-            const f = formen[s] || {};
-            return Object.keys(f).sort((a, b) => f[b] - f[a])[0] || s;
+        // Cluster benennen: bevorzugt Substantive und Hashtags, die in vielen Fragen der Gruppe
+        // vorkommen, im übrigen Archiv aber selten sind
+        const lesbar = st => {
+            if (ANZEIGE[st]) return ANZEIGE[st];
+            const f = formen[st] || {};
+            const w = Object.keys(f).sort((a, b) => f[b] - f[a])[0] || st;
+            return w.charAt(0).toUpperCase() + w.slice(1);
         };
+        const istSubstantiv = st => ANZEIGE[st] || (substantiv[st] || 0) / gesamt[st] >= .7;
+        // Für Namen nur Substantive/ganze Hashtags, keine Hashtag-Bruchstücke
+        const namenstauglich = st => istSubstantiv(st) && (teilstuecke[st] || 0) / gesamt[st] < .5;
         const gruppen = gueltig.map((_, c) => {
             const mitglieder = cluster.reduce((acc, ci, i) => (ci === c && acc.push(i), acc), []);
-            // Name: Begriffe, die in möglichst vielen Fragen der Gruppe vorkommen und insgesamt selten sind
             const anzahl = {};
             mitglieder.forEach(i => { for (const st in vektoren[i]) anzahl[st] = (anzahl[st] || 0) + 1; });
             const wertung = st => anzahl[st] * Math.log(n / df[st]) * (anzahl[st] / df[st]);
-            const top = Object.keys(anzahl).filter(st => anzahl[st] >= 3).sort((x, y) => wertung(y) - wertung(x)).slice(0, 3);
-            return { id: c, name: top.map(lesbar).join(' · ') || 'Vermischtes', begriffe: top, groesse: mitglieder.length, mitglieder };
+            const passend = (minAnzahl, nurSubstantive) => Object.keys(anzahl)
+                .filter(st => anzahl[st] >= minAnzahl && (!nurSubstantive || namenstauglich(st)) && !NAMEN_STOPP.has(st) && !NAMEN_STOPP.has(lesbar(st).toLowerCase()))
+                .sort((x, y) => wertung(y) - wertung(x));
+            // streng zuerst; findet sich nichts, mit gelockerten Regeln
+            let kandidaten = passend(3, true);
+            if (!kandidaten.length) kandidaten = passend(2, true);
+            if (!kandidaten.length) kandidaten = passend(2, false);
+            // keine zwei Begriffe, die nur Teile desselben Hashtags sind (z. B. "Home" und "Office" neben "HomeOffice")
+            const top = [];
+            for (const st of kandidaten) {
+                const name = lesbar(st).toLowerCase();
+                if (top.some(t => { const n2 = lesbar(t).toLowerCase(); return n2.includes(name) || name.includes(n2); })) continue;
+                top.push(st);
+                if (top.length === 3) break;
+            }
+            const name = top.slice(0, 2).map(lesbar).join(' & ') || 'Vermischtes';
+            return { id: c, name, begriffe: top, groesse: mitglieder.length, mitglieder };
         });
 
         return { kanten, adj, cluster, gruppen, vektoren, lesbar, grad: adj.map(a => a.length) };
